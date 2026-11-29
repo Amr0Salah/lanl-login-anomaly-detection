@@ -20,7 +20,7 @@ The project also includes experiments with recommendations (ALS), next-computer 
 
 ## Documentation
 
-**Start with the [full analysis report](results/reports/index.html).** It covers the main findings and includes all the saved figures. GitHub shows HTML files as code, so download the repo and open the report in a browser. It has 16 pages and a menu on the left.
+**Start with the [full analysis report](https://amr0salah.github.io/lanl-login-anomaly-detection/).** It has 16 pages covering the main findings, with all the saved figures and a menu on the left. To read it offline, download the repo and open `results/reports/index.html` in a browser.
 
 | Document | Contents |
 |---|---|
@@ -40,6 +40,7 @@ The project also includes experiments with recommendations (ALS), next-computer 
 ├── CONTRIBUTING.md              Commit rules
 ├── requirements.txt              Python packages
 ├── .gitignore
+├── .github/workflows/pages.yml  Publishes the report to GitHub Pages
 ├── data/                         Data files are not included in Git
 │   ├── README.md
 │   ├── raw/                      Original .bz2 file
@@ -73,6 +74,7 @@ The project also includes experiments with recommendations (ALS), next-computer 
     ├── train_sequence.py         GRU next-computer prediction
     ├── train_ueba.py             Second UEBA detector
     ├── build_report.py           Build the HTML report
+    ├── build_site.py             Collect the files for the website
     ├── report/                   Report text, layout, styles and menu
     └── import_DB.py              Separate Kaggle dataset (not used by the models)
 ```
@@ -120,6 +122,8 @@ Then follow the [data guide](data/README.md) to download the LANL file and put i
 ```
 
 This fills in the figures, most tables and some charts. **Numbers written in `src/report/content.html` need to be updated by hand**, including the ALS, GRU and second UEBA performance results.
+
+When changes to `results/` reach `main`, GitHub Actions publishes the saved report. **It does not rebuild the report**, so run `build_report.py` and commit the updated pages first. To check the website files on your computer, run `.venv/bin/python src/build_site.py`. They are saved in `_site/`, which Git ignores.
 
 The ALS, GRU and second UEBA training scripts print their metrics but do not save them. Earlier metrics are in the [recorded results](results/additional_experiments/run_2026-11-24.md). To keep new metrics, save the script output separately.
 
