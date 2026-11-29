@@ -140,3 +140,24 @@ Behavioural cloning in a simulator was not possible because the data only contai
 The changes were made together, so their separate effects are unknown. The final test used the same week and victim user-days as the first test, although the simulated logins were generated again. **The final results are likely optimistic.**
 
 **Correction:** the first summary of these results did not include every rule result. It also said that adding the ALS score caused the improvement, but the first version already used ALS scores. A review on 29 November corrected both problems.
+
+## 5. Documenting the project and planning triage
+
+**29 November 2026**
+
+**Goal:** explain the project clearly, check its claims and plan how alerts could be reviewed.
+
+**What was done**
+
+1. The data, models, features, measures, results and limitations were documented.
+2. The dataset description was checked against LANL's website. It confirmed that the records are **successful logins** and that some Active Directory servers were removed. It says each data file covers 30 days, but the timestamps in this file cover 28.
+3. v3 was documented as the main model because `ml_anomaly.py` marks it as the chosen version. The second UEBA detector was documented separately, because the two detectors use different tests and their detection scores cannot be compared directly.
+4. Claims in the earlier HTML report were checked against the data. Unsupported or incorrect claims were corrected. For example, the data does not show that C137 was the source of U8060's logins or that no IT account managed the computers it reached.
+
+**How the triage plan developed**
+
+The Isolation Forest could learn attacks in its training data as normal. One idea was to remove unusual activity before training. However, **unusual activity is not always malicious**, and using the model's own scores as labels would be circular.
+
+This led to a proposed process in which **the model creates alerts and analysts investigate them**. Analysts mark each alert as **Malicious**, **Harmless** or **Unclear**. Escalation is recorded separately. Confirmed malicious activity would be removed from the training data, user history and reference data. Missed attacks could still remain, so a random sample without alerts should also be reviewed.
+
+**This process has not been implemented.** See the [incident triage guide](INCIDENT_TRIAGE.md).
