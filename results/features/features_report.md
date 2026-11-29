@@ -5,7 +5,7 @@ Each row is one authentication event: **user U authenticated to computer C at se
 | Column | Type | Meaning |
 |---|---|---|
 | `time` | integer seconds | seconds since the start of collection (real date anonymised) |
-| `user` | categorical ID `U<n>` | anonymised account (people *and* service accounts) |
+| `user` | categorical ID `U<n>` | anonymised account (the data does not say whether it is a person or a service) |
 | `computer` | categorical ID `C<n>` | anonymised host the user authenticated **to** |
 
 Rows: **67,054,840** · missing values: 0 · exact duplicates: 0
@@ -16,23 +16,23 @@ Rows: **67,054,840** · missing values: 0 · exact duplicates: 0
 **What it is:** an integer counter of seconds. Resolution is 1 second, so several events can share the same value.
 - Range: 1 → 2419200 s = **28 days** (4 weeks)
 - Sorted ascending: True (rows are already in time order)
-- Seconds with at least one event: 100.0%; longest run of silent seconds: 4 s
+- Seconds with at least one event: 99.96% (888 seconds have none); longest gap: 4 s
 - Events per second: mean 27.7, p50=24, p90=51, p99=76, max 1,025 (at t=112928)
-- Events per day: mean 2,394,815, min 499,695 (day 5), max 3,399,808 (day 24). Day 28 holds only 25 event(s) — the final second.
+- Events per day: mean 2,394,816, min 499,695 (day 5), max 3,399,808 (day 24). The 25 logins in the final second are counted on day 27.
 - Hour-of-day (offset) profile: peak hour 10 (1.9× the quietest hour 3). Activity rises at hour 7 and falls after 16 → offsets roughly match a local working day.
-- Night floor: even the quietest hour carries 52% of peak volume → a large always-on machine/service component.
-- 7-day cycle: offsets [5, 6] are the two quietest weekdays (~53% of the others) → likely the weekend.
+- Night floor: even the quietest hour carries 52% of peak volume. Automated accounts could explain this, but the data does not confirm it.
+- 7-day cycle: offsets [5, 6] are the two quietest weekdays (~53% of the others). This fits a weekend but does not prove it.
 
 ![f1_time.png](f1_time.png)
 
 ---
 ## Feature 2 — `user`
 
-**What it is:** an anonymised account ID. It mixes human users with service/admin accounts — the data does not label which is which, so we infer it from behaviour.
+**What it is:** an anonymised account ID. The data does not say whether an account belongs to a person or a service.
 - Distinct users: **9,924**; all IDs match `U<number>`: True
 - Events per user: p50=2,442, p90=10,761, p99=80,324, max 2,676,710 (U12). Mean 6,757 ≫ median → heavily skewed.
 - Concentration: Gini = **0.74** (0 = equal, 1 = one user does everything). Top 10 users = 13.6% of events; top 1% = 32.4%; bottom 50% = 7.5%.
-- Active days per user: p50=21, p90=28, p99=28; active all 28+ days: 26.5%; only 1 day: 198
+- Active days per user: p50=21, p90=28, p99=28; active on all 28 days: 26.5%; only 1 day: 198
 - Distinct computers per user: p50=9, p90=19, p99=40, max 626 
 - First appearance: 8,432 users (85%) are seen on day 0; after day 7 only ~16 new users/day.
 - ID numbering: Spearman correlation between the ID number and first-seen time = **1.00** → IDs were assigned in order of first appearance, so the number itself carries *time* information (don't use it as a numeric feature).
@@ -43,19 +43,19 @@ Rows: **67,054,840** · missing values: 0 · exact duplicates: 0
 ---
 ## Feature 3 — `computer`
 
-**What it is:** the anonymised destination host. Like users, it mixes types: personal workstations, shared lab machines, and servers (e.g. domain controllers, file servers) that almost everyone touches.
+**What it is:** the anonymised destination host. The data does not include computer types. LANL also removed some Active Directory servers and their login events.
 - Distinct computers: **14,822** (≈1.5 per user)
 - Events per computer: p50=1,078, p90=5,573, p99=50,951, max 2,377,727 (C148); Gini **0.83**
 - Distinct users per computer: p50=1, p90=4, p99=48, max 5,188 (C200)
 
-**Computer types by number of distinct users:**
+**Computer groups by number of distinct users:**
 
-|                   |   computers |      events |   % computers |   % events |
-|:------------------|------------:|------------:|--------------:|-----------:|
-| 1 user (personal) |        9419 | 2.79484e+07 |          63.5 |       41.7 |
-| 2–9 (small group) |        4900 | 1.49781e+07 |          33.1 |       22.3 |
-| 10–99 (shared)    |         409 | 7.72676e+06 |           2.8 |       11.5 |
-| 100+ (server/hub) |          94 | 1.64016e+07 |           0.6 |       24.5 |
+|                  |   computers |      events |   % computers |   % events |
+|:-----------------|------------:|------------:|--------------:|-----------:|
+| 1 user           |        9419 | 2.79484e+07 |          63.5 |       41.7 |
+| 2–9 users        |        4900 | 1.49781e+07 |          33.1 |       22.3 |
+| 10–99 users      |         409 | 7.72676e+06 |           2.8 |       11.5 |
+| 100+ users (hub) |          94 | 1.64016e+07 |           0.6 |       24.5 |
 
 → The 94 hub computers are 0.6% of hosts but carry 24.5% of events.
 - Active days per computer: p50=17, p90=28, p99=28
@@ -72,8 +72,8 @@ Rows: **67,054,840** · missing values: 0 · exact duplicates: 0
 - Events per pair: p50=20, p90=837, p99=11,177, max 589,273; pairs seen exactly once: 8.1%
 - 'Home computer' loyalty — share of a user's events on their single most-used computer: p10=36, p50=71, p90=98 (%). 20% of users do ≥90% of their activity on one host.
 - Stability: of pairs active in week 1, **67%** are still active in week 4; 31% of week-4 pairs did not exist in week 1.
-- New edges per day: 42,177 on day 0 (start-up effect), then median 2,149/day after the first week → this is the 'normal' rate of new access that an anomaly detector must beat.
-- Days a pair is active: p50=4, p90=19, p99=28; one-day-only pairs: 30.3% (one-off access — the population where lateral movement hides).
+- New edges per day: 42,177 on day 0 (start-up effect), then median 2,144/day after the first week → this is the 'normal' rate of new access that an anomaly detector must beat.
+- Days a pair is active: p50=4, p90=19, p99=28; one-day-only pairs: 30.3% (this can be normal, but attackers may also use a computer only briefly).
 
 ![f4_pairs.png](f4_pairs.png)
 
@@ -87,21 +87,21 @@ Three raw columns are too thin for a model, so we derive behaviour features per 
 | events / active_days / events_per_day | how much and how regularly the account is used |
 | distinct_computers / computers_per_day | breadth of access |
 | max_computers_one_day, burstiness | peak breadth vs normal (spikes ⇒ fan-out) |
-| top_computer_share | loyalty to a home machine (low ⇒ roaming/admin) |
+| top_computer_share | share of logins to their most-used computer |
 | night_share / weekend_share | off-hours behaviour |
-| hub_share | share of traffic to servers (normal background) |
+| hub_share | share of logins to hubs (100+ users) |
 | new_computers_after_wk1 | access growth after a baseline week |
-| single_event_computers | hosts touched once — reconnaissance-like |
+| single_event_computers | computers with only one login from this user |
 
 **Distribution of each engineered feature:**
 
 |                         |    mean |     50% |      90% |      99% |             max |
 |:------------------------|--------:|--------:|---------:|---------:|----------------:|
 | events                  | 6756.84 | 2441.5  | 10760.7  | 80323.9  |     2.67671e+06 |
-| active_days             |   20    |   21    |    28    |    28    |    29           |
+| active_days             |   20    |   21    |    28    |    28    |    28           |
 | distinct_computers      |   10.75 |    9    |    19    |    40    |   626           |
-| events_per_day          |  286.3  |  112    |   453.86 |  3145.23 | 92300.3         |
-| computers_per_day       |    4.05 |    3.56 |     7.45 |    11.38 |   124.71        |
+| events_per_day          |  287.03 |  112    |   453.92 |  3145.23 | 95596.8         |
+| computers_per_day       |    4.05 |    3.56 |     7.45 |    11.38 |   127.75        |
 | max_computers_one_day   |    7.04 |    7    |    12    |    19    |   157           |
 | top_computer_share      |    0.69 |    0.71 |     0.98 |     1    |     1           |
 | night_share             |    0.13 |    0.12 |     0.27 |     0.61 |     1           |
