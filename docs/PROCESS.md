@@ -214,3 +214,66 @@ Earlier versions were not recreated because the full set was not available. Some
 
 - GitHub does not have the data needed to run `build_report.py`, so it publishes the saved report pages. After results change, the report must be rebuilt and committed before it is published.
 - The site was tested on a local web server, using the same folder path as on GitHub Pages. When this section was written, **the live site had not been published or tested**.
+
+## 8. Live report and test plan
+
+**29 November 2026**
+
+**Goal:** publish the report, then prepare a fair test.
+
+1. The report was published at <https://amr0salah.github.io/lanl-login-anomaly-detection/>. All 16 pages, 14 figures and 104 links worked in Chrome on desktop and mobile. Eight files that should not be on the site returned "not found".
+2. Days 18–27 had been used to choose the original v3, so **new data was needed for an independent test**. A full LANL download was available, but `bzip2` found it was damaged.
+3. The download was split into blocks. Two of 14,633 were damaged, and some sections were missing. One continuous, undamaged section covered days 16–232. All **27,295,559 logins that overlap part 00 matched exactly**.
+4. Before the plan was written, only the later data's IDs, times, size and file integrity were checked. [EVALUATION_PLAN.md](EVALUATION_PLAN.md) was committed **before preparing days 28–69 and analysing any behaviour after day 27**. Days 70–232 were kept for future tests.
+
+## 9. Fixing `new_foreign` and running the final test
+
+**29 November 2026**
+
+**Goal:** fix the feature, choose settings fairly and run one independent test.
+
+**The fix**
+
+- Owners, hubs, routine accounts and first-use dates now use **only earlier days**. Unknown owners are kept separate. Automated tests check these rules.
+- On days 7–17 and 18–27, 43.0% and 42.6% of new non-hub pairs had another likely owner. The old values were 74.9% and 100.0%.
+- If a computer is new to a user, that user cannot already be its owner. The plan therefore compared four ownership options, including one without ownership features. For v3, `new_foreign` was chosen. The best owner strength option scored slightly higher but was within the 1-point margin, and the tie-breakers were also equal. The plan chose the option listed first.
+
+**The old and fixed methods were compared on the same attacks**
+
+- **The first comparison was not valid.** It matched only 25 of 54 saved recall results, and only 17 of 115 chosen user-days. Its results were not used.
+- **Cause:** the original script sorted IDs like text (U1, U10, U100), but the new version sorted them by number. The same random seed therefore chose different attacks.
+- **After correcting the order,** all 115 attacks and 1,100 rows of simulated logins matched. The old alert table also matched, as did 52 of the 54 recall results. The other two differ by one attack.
+- **Result:** the fix helped v1 and v2 more than v3, so v3's lead became smaller. One of v3's 68 alerts was now from a routine account. The earlier claim that v3 had none was corrected.
+
+**The final test**
+
+- The comparison code was checked on days 18–27, which had already been used. Attacks that added no logins did not change the features of any of the 199 user-days checked.
+- Seven detectors were compared using validation days 28–41. The settings were committed before the final test.
+- Extra checks showed that some changes might improve v3, such as requiring three new computers. **The settings were not changed after seeing these results.**
+- The test ran **once** on days 42–69. v3 caught 62.3% of attacks on average, and Rule 2 caught 61.5%. The 95% confidence interval for v3's lead was 0.3–1.3 points, but v3 created more real alerts. No detector caught more than 14% of any of the three quiet attack types.
+
+## 10. Correcting results and checking that they can be reproduced
+
+**29 November 2026**
+
+**Goal:** correct earlier results and check that they can be reproduced.
+
+- **The known chart errors from section 2 were fixed.** The extra "day 28" was also removed, so active days no longer go above 28. One of the first checks then found a third unusual increase: U12 on day 1. The median number of new pairs per day changed from 2,149 to 2,144.
+- **Claims that the data could not support were removed.** These included account and computer types, and an example about domain controllers.
+- **Results are saved automatically.** The ALS, GRU and UEBA scripts now save their results and settings as JSON.
+- **The additional experiments were repeated in a clean environment.** All required packages installed. The archive was extracted, the data was prepared, and all three experiments ran. Their recorded results matched after rounding. The GRU's model weights were different, so its results can be repeated after rounding, but its exact model cannot.
+- **Three paper references were checked with Crossref.** One had a shorter title on LANL's website and was corrected.
+
+## 11. Alert review and quiet attacks
+
+**29–30 November 2026**
+
+**Goal:** prepare alerts for review and look for ways to find attacks v3 misses.
+
+- **The saved v3 model creates the same 661 alerts as the final test.** Each alert includes the computers used and their first and last login times. The first attempt stopped before saving alerts because a safety check compared alerts in different orders. It now matches them by case ID.
+- **U8060 was flagged again** on days 45, 46 and 49. On day 45, 90 of the 103 computers it used were new to it. The cause is unknown.
+- **Review decisions can be used safely.** Malicious decisions need a second reviewer. Confirmed malicious and Unclear activity is left out of cleaned training data. Harmless and Open cases are kept, even if their scores are high. Models trained on cleaned data are saved separately and need a new limit and an independent test. **No cases have been reviewed yet.**
+- **A random sample was added.** It has 50 user-days without alerts, to help find missed attacks.
+- **Extra alerts for quiet attacks were tested on validation data.** Adding a separate forest raised v3's average recall from 61.7% to 70.0%, but doubled the number of alerts. v3 with a 1% limit caught 67.3%, with about the same number of alerts. This method needs a new independent test.
+- **The GRU's surprise score was also tested on validation data.** Alone, it caught 16.2% of attacks on average, despite a ROC-AUC of 0.956. It caught more slow attacks than v3 (34.6% compared with 9.2%). Adding 0.5% extra alerts to v3 raised the average to 68.2%. The separate forest reached 70.0% with the same number of alerts.
+- **LANL's labelled attack dataset was not downloaded.** Its download form asks for an email address and how the data will be used. LANL's page does not say whether its IDs match this project's data. Its labels must be used only with its own login records.
