@@ -1,0 +1,7 @@
+method,model,alerts,distinct users,alerts from U4075,max alerts from one user,alerts from repeat users (≥3 days),alerts from routine accounts,alerts with <2 new computers
+old,v1 global,68,47,8,8,16,11,0
+old,v2 personal,68,63,0,2,0,0,19
+old,v3 tuned,68,66,0,2,0,0,0
+fixed,v1 global,68,48,9,9,17,12,0
+fixed,v2 personal,68,65,0,2,0,0,11
+fixed,v3 tuned,68,65,1,2,0,1,0
