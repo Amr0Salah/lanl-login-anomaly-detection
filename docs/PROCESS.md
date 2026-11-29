@@ -105,3 +105,38 @@ While preparing the documentation on 29 November, a possible problem was found i
 | Testing, days 18–27 | **100.0%** | **31.4%** |
 
 Computer owners are estimated using days 0–17, which include the training period but not the test period. In the test period, the feature counts every new non-hub computer as foreign, even when its owner is unknown. **This has not been fixed, and its effect on the results has not been measured.** The current results include the problem, and any fix will be a separate change.
+
+## 4. Additional experiments
+
+**24 November 2026. Days are numbered 1–28 in this section.**
+
+**Goal:** test recommendations, next-computer prediction and another way to detect unusual activity.
+
+### 4.1 Adding timestamps
+
+`preprocess_lanl.py` adds `timestamp`, `hour` and `day_of_week`, using a **made-up start date** of 2024-01-01. Activity is usually lower on the assumed weekends, but this does not confirm the real dates. A deprecated pandas name, `dayofweek`, was replaced with `day_of_week`.
+
+A data check found that 17% of week-4 user-computer pairs had not appeared in weeks 1–3. Days 1–21 were used to train the ALS and GRU models, and days 22–28 were used to test them.
+
+### 4.2 Recommendations
+
+ALS learned which computers fit each user's login patterns. Its recall@10 was **0.342**, compared with 0.269 for popularity.
+
+Its results for separating real and simulated access were mixed. Popularity did better on random computers (ROC-AUC 0.798, compared with 0.762 for ALS). ALS did better when the simulated computers were chosen by popularity (0.685, compared with 0.482), but that test put the popularity method at a disadvantage.
+
+### 4.3 Next-computer prediction
+
+Back-to-back logins to the same computer were combined, so the GRU had to predict the next **different** computer. Training and testing took about 10 minutes, longer than expected. The GRU's first prediction was correct **70.8%** of the time, compared with 62.8% for the best simple method. **It has not been tested for attack detection.**
+
+Behavioural cloning in a simulator was not possible because the data only contains login records. Predicting the next computer was used as a limited alternative.
+
+### 4.4 Second UEBA detector
+
+1. **The first run stopped with an error.** A feature was named `z_n_computers` instead of `z_computers`. The name was fixed before any results were produced.
+2. **The first results showed a weakness.** The detector caught 91.3% of lateral-movement attacks but only **6.7%** of stealthy takeovers in the top 1%. Its ROC-AUC on stealthy takeovers was also lower than for a rule that counted new computers (0.875 compared with 0.959).
+3. **Two features were added:** `new_low_affinity` and `z_new`. The 0.05 affinity limit was chosen after comparing real new access on days 15–21 with similar simulated access. The days used for each user's normal activity also changed from 1–14 to 8–14, to avoid the first days, when almost all access looks new. The comparison was expanded to include a second simple rule and the percentage of attacks each rule caught.
+4. **The final version caught 97.7% and 21.0%.** The best simple rules caught **100%** and **23.0%**. The detector **did not consistently beat these rules**.
+
+The changes were made together, so their separate effects are unknown. The final test used the same week and victim user-days as the first test, although the simulated logins were generated again. **The final results are likely optimistic.**
+
+**Correction:** the first summary of these results did not include every rule result. It also said that adding the ALS score caused the improvement, but the first version already used ALS scores. A review on 29 November corrected both problems.
