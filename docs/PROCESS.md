@@ -35,3 +35,34 @@ Days are numbered **0–27**, except in section 4, where they are numbered **1�
 
 - The file has 9,924 users, 14,822 computers and 2,418,312 different time values.
 - `time` counts seconds over 28 days. **The real dates cannot be found from this file.** LANL's website also says that the collection dates are withheld.
+
+## 2. Exploring the data and investigating accounts
+
+**19–21 November 2026**
+
+**Goal:** understand normal activity and find accounts to review.
+
+This section is based on the saved scripts, results and file dates. **There is no record of every decision or earlier version.**
+
+**What was done**
+
+1. `analyze_lanl.py` explored activity by time, user, computer and user-computer pair. It also ran first checks for unusual activity.
+2. `deepdive_users.py` created detailed reports for U4075, U4258, U5204 and U8060. All four are among the five accounts that used the most computers. U12 is also in the top five, but has no saved report. There is no record of why.
+3. `eda_features.py` studied the original columns and created 13 features for each user. These features were used for exploration, **not to train v1–v3**.
+
+**What was learned**
+
+- **New access is common.** After the first week, a median of about 2,150 new user-computer pairs appear each day. New access alone is not enough to identify an attack.
+- **Broad access can be routine.** U4075 used 626 computers, and 93.8% of its logins were at hour 15. This could be a scheduled job, but that is not confirmed.
+- **U8060 is the highest priority for review.** It reached 71 new computers on day 11 and 44 on day 22. The data does not show why.
+
+These findings fit the later models' comparison of users with their own history. They also fit the use of days 0–6 to build that history before training.
+
+**Problems found later**
+
+A review on 29 November found the following problems. **The saved figures have not been changed.** The public report explains them.
+
+- The line marking the end of days 0–6 is one day late in the U8060 and U4258 charts. Days with no activity are missing from those charts.
+- The new-pairs chart in `f4_pairs.png` leaves out day 27.
+- The last bar in the logins-per-second chart in `f1_time.png` combines two values.
+- Some results count the final second as a separate "day 28".
