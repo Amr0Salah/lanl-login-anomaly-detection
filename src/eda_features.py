@@ -27,7 +27,7 @@ plt.rcParams.update({
     "axes.edgecolor": "#d9d8d3", "axes.labelcolor": INK2, "axes.titlecolor": INK,
     "axes.titlesize": 11, "axes.titleweight": "bold", "axes.labelsize": 9,
     "xtick.color": INK2, "ytick.color": INK2, "xtick.labelsize": 8, "ytick.labelsize": 8,
-    "axes.grid": True, "grid.color": "#ecebe7", "grid.linewidth": 0.8,
+    "axes.grid": True, "axes.axisbelow": True, "grid.color": "#ecebe7", "grid.linewidth": 0.8,
     "axes.spines.top": False, "axes.spines.right": False, "font.family": "sans-serif",
 })
 
@@ -61,7 +61,8 @@ df["u"] = df["user"].cat.codes.astype("int32")
 df["c"] = df["computer"].cat.codes.astype("int32")
 U = df["user"].cat.categories
 C = df["computer"].cat.categories
-df["day"] = (df["time"] // 86400).astype("int16")
+# The 25 logins in the final second are counted on day 27, not as a separate "day 28"
+df["day"] = (df["time"] // 86400).clip(upper=27).astype("int16")
 df["hour"] = ((df["time"] // 3600) % 24).astype("int8")
 df["dow"] = (df["day"] % 7).astype("int8")
 T = int(df["time"].max())
@@ -71,7 +72,7 @@ say("Each row is one authentication event: **user U authenticated to computer C 
     "There are only 3 raw columns, so most insight comes from how they combine.\n")
 say("| Column | Type | Meaning |\n|---|---|---|\n"
     "| `time` | integer seconds | seconds since the start of collection (real date anonymised) |\n"
-    "| `user` | categorical ID `U<n>` | anonymised account (people *and* service accounts) |\n"
+    "| `user` | categorical ID `U<n>` | anonymised account (the data does not say whether it is a person or a service) |\n"
     "| `computer` | categorical ID `C<n>` | anonymised host the user authenticated **to** |")
 say(f"\nRows: **{N:,}** · missing values: {int(df[['time','user','computer']].isna().sum().sum())} · "
     f"exact duplicates: {int(df.duplicated(['time','u','c']).sum())}")
@@ -84,37 +85,38 @@ empty = (per_sec == 0)
 runs = np.diff(np.flatnonzero(np.diff(np.r_[0, empty.astype(int), 0])))[::2] if empty.any() else np.array([0])
 say(f"- Range: {df['time'].min()} → {T} s = **{T/86400:.0f} days** ({T/604800:.0f} weeks)")
 say(f"- Sorted ascending: {bool(df['time'].is_monotonic_increasing)} (rows are already in time order)")
-say(f"- Seconds with at least one event: {(~empty).mean():.1%}; longest run of silent seconds: {runs.max():,} s")
+say(f"- Seconds with at least one event: {(~empty).mean():.2%} ({int(empty.sum()):,} seconds have none); longest gap: {runs.max():,} s")
 s = pd.Series(per_sec)
 say(f"- Events per second: mean {s.mean():.1f}, {pct(s)}, max {s.max():,} (at t={s.idxmax()+1})")
 per_day = df.groupby("day").size()
-say(f"- Events per day: mean {per_day[:-1].mean():,.0f}, min {per_day[:-1].min():,} (day {per_day[:-1].idxmin()}), "
-    f"max {per_day.max():,} (day {per_day.idxmax()}). Day 28 holds only {per_day.get(28,0)} event(s) — the final second.")
+say(f"- Events per day: mean {per_day.mean():,.0f}, min {per_day.min():,} (day {per_day.idxmin()}), "
+    f"max {per_day.max():,} (day {per_day.idxmax()}). The 25 logins in the final second are counted on day 27.")
 per_hour = df.groupby("hour").size()
 say(f"- Hour-of-day (offset) profile: peak hour {per_hour.idxmax()} ({per_hour.max()/per_hour.min():.1f}× the quietest hour {per_hour.idxmin()}). "
     f"Activity rises at hour 7 and falls after 16 → offsets roughly match a local working day.")
-say(f"- Night floor: even the quietest hour carries {per_hour.min()/per_hour.max():.0%} of peak volume → a large "
-    "always-on machine/service component.")
+say(f"- Night floor: even the quietest hour carries {per_hour.min()/per_hour.max():.0%} of peak volume. "
+    "Automated accounts could explain this, but the data does not confirm it.")
 dow = df[df["day"] < 28].groupby("dow").size()
 lo = dow.nsmallest(2).index.tolist()
-say(f"- 7-day cycle: offsets {sorted(lo)} are the two quietest weekdays (~{dow[lo].mean()/dow.drop(lo).mean():.0%} of the others) → likely the weekend.")
+say(f"- 7-day cycle: offsets {sorted(lo)} are the two quietest weekdays (~{dow[lo].mean()/dow.drop(lo).mean():.0%} of the others). This fits a weekend but does not prove it.")
 
 hm = df[df["day"] < 28].groupby(["dow", "hour"]).size().unstack() / 4  # avg per week
 fig, ax = plt.subplots(2, 2, figsize=(13, 8))
-ax[0, 0].bar(per_day.index[:-1], per_day.values[:-1] / 1e6, color=BLUE, width=0.75)
+ax[0, 0].bar(per_day.index, per_day.values / 1e6, color=BLUE, width=0.75)
 ax[0, 0].set(title="Events per day", xlabel="day", ylabel="million events")
 ax[0, 1].bar(per_hour.index, per_hour.values / 1e6, color=BLUE, width=0.75)
 ax[0, 1].set(title="Events by hour-of-day (offset)", xlabel="hour", ylabel="million events")
 im = ax[1, 0].imshow(hm.values / 1e3, aspect="auto", cmap="Blues")
 ax[1, 0].set(title="Avg events per weekday × hour (thousands)", xlabel="hour", ylabel="day-of-week offset")
 ax[1, 0].grid(False); fig.colorbar(im, ax=ax[1, 0], fraction=0.04)
-ax[1, 1].hist(per_sec, bins=range(0, int(np.percentile(per_sec, 99.9)) + 2), color=BLUE)
-ax[1, 1].set(title="Events per second (distribution)", xlabel="events in one second", ylabel="seconds", yscale="log")
+top = int(np.percentile(per_sec, 99.9))  # higher values are not shown
+ax[1, 1].hist(per_sec, bins=np.arange(-0.5, top + 1), color=BLUE)  # one bar for each value
+ax[1, 1].set(title="Logins per second", xlabel=f"logins in one second (up to {top})", ylabel="seconds", yscale="log")
 save(fig, "f1_time.png")
 
 # ===================================================================== F2 USER
 say("\n---\n## Feature 2 — `user`\n")
-say("**What it is:** an anonymised account ID. It mixes human users with service/admin accounts — the data does not label which is which, so we infer it from behaviour.")
+say("**What it is:** an anonymised account ID. The data does not say whether an account belongs to a person or a service.")
 ue = df.groupby("u").size()
 first = df.groupby("u")["time"].min(); last = df.groupby("u")["time"].max()
 uday = df[["u", "day"]].drop_duplicates().groupby("u").size()
@@ -125,7 +127,7 @@ say(f"- Events per user: {pct(ue)}, max {ue.max():,} ({U[ue.idxmax()]}). Mean {u
 say(f"- Concentration: Gini = **{gini(ue):.2f}** (0 = equal, 1 = one user does everything). "
     f"Top 10 users = {ue.nlargest(10).sum()/N:.1%} of events; top 1% = {ue.nlargest(len(ue)//100).sum()/N:.1%}; "
     f"bottom 50% = {ue.nsmallest(len(ue)//2).sum()/N:.1%}.")
-say(f"- Active days per user: {pct(uday)}; active all 28+ days: {(uday >= 28).mean():.1%}; only 1 day: {(uday == 1).sum():,}")
+say(f"- Active days per user: {pct(uday)}; active on all 28 days: {(uday == 28).mean():.1%}; only 1 day: {(uday == 1).sum():,}")
 say(f"- Distinct computers per user: {pct(ucomp)}, max {ucomp.max()} ")
 nu = first.groupby(first // 86400).size()
 say(f"- First appearance: {nu.iloc[0]:,} users ({nu.iloc[0]/len(U):.0%}) are seen on day 0; after day 7 only ~{nu.iloc[7:].median():.0f} new users/day.")
@@ -142,13 +144,13 @@ srt = np.sort(ue.values)[::-1]
 ax[0, 1].plot(np.arange(1, len(srt) + 1) / len(srt) * 100, np.cumsum(srt) / N * 100, color=BLUE, lw=2)
 ax[0, 1].plot([0, 100], [0, 100], color=GREY, lw=1, ls="--")
 ax[0, 1].set(title=f"Concentration curve (Gini {gini(ue):.2f})", xlabel="% of users (most active first)", ylabel="% of all events")
-ax[1, 0].hist(uday, bins=range(1, 31), color=BLUE, rwidth=0.85); ax[1, 0].set(title="Active days per user", xlabel="days active", ylabel="users")
+ax[1, 0].hist(uday, bins=np.arange(0.5, 29.5), color=BLUE, rwidth=0.85); ax[1, 0].set(title="Active days per user", xlabel="days active", ylabel="users")
 ax[1, 1].bar(nu.index, nu.values, color=BLUE, width=0.75); ax[1, 1].set(yscale="log", title="New users first seen per day", xlabel="day", ylabel="users (log)")
 save(fig, "f2_user.png")
 
 # ===================================================================== F3 COMPUTER
 say("\n---\n## Feature 3 — `computer`\n")
-say("**What it is:** the anonymised destination host. Like users, it mixes types: personal workstations, shared lab machines, and servers (e.g. domain controllers, file servers) that almost everyone touches.")
+say("**What it is:** the anonymised destination host. The data does not include computer types. LANL also removed some Active Directory servers and their login events.")
 ce = df.groupby("c").size()
 cu = df[["u", "c"]].drop_duplicates().groupby("c").size()
 cfirst = df.groupby("c")["time"].min()
@@ -157,12 +159,12 @@ cid = pd.Series(C.str[1:].astype(int), index=range(len(C)))
 say(f"- Distinct computers: **{len(C):,}** (≈{len(C)/len(U):.1f} per user)")
 say(f"- Events per computer: {pct(ce)}, max {ce.max():,} ({C[ce.idxmax()]}); Gini **{gini(ce):.2f}**")
 say(f"- Distinct users per computer: {pct(cu)}, max {cu.max():,} ({C[cu.idxmax()]})")
-bands = pd.cut(cu, [0, 1, 9, 99, 1e9], labels=["1 user (personal)", "2–9 (small group)", "10–99 (shared)", "100+ (server/hub)"])
+bands = pd.cut(cu, [0, 1, 9, 99, 1e9], labels=["1 user", "2–9 users", "10–99 users", "100+ users (hub)"])
 bt = pd.DataFrame({"computers": bands.value_counts().sort_index()})
 bt["events"] = ce.groupby(bands, observed=False).sum()
 bt["% computers"] = (bt["computers"] / len(C) * 100).round(1)
 bt["% events"] = (bt["events"] / N * 100).round(1)
-say("\n**Computer types by number of distinct users:**\n")
+say("\n**Computer groups by number of distinct users:**\n")
 say(bt.to_markdown())
 say(f"\n→ The {int(bt.iloc[-1,0])} hub computers are {bt.iloc[-1,2]}% of hosts but carry {bt.iloc[-1,3]}% of events.")
 say(f"- Active days per computer: {pct(cday)}")
@@ -180,7 +182,7 @@ ax[0, 1].scatter(vc.index, vc.values, s=10, color=BLUE)
 ax[0, 1].set(xscale="log", yscale="log", title="Distinct users per computer", xlabel="users on host (log)", ylabel="computers (log)")
 ax[1, 0].barh(bt.index.astype(str), bt["% events"], color=BLUE, height=0.55, label="% of events")
 ax[1, 0].barh(bt.index.astype(str), bt["% computers"], color=GREY, height=0.25, label="% of computers")
-ax[1, 0].set(title="Computer types: share of hosts vs share of events", xlabel="%"); ax[1, 0].legend(frameon=False, fontsize=8)
+ax[1, 0].set(title="Computer groups: share of computers and logins", xlabel="%"); ax[1, 0].legend(frameon=False, fontsize=8)
 ax[1, 1].bar(nc.index, nc.values, color=BLUE, width=0.75); ax[1, 1].set(yscale="log", title="New computers first seen per day", xlabel="day", ylabel="computers (log)")
 save(fig, "f3_computer.png")
 
@@ -201,17 +203,17 @@ say(f"- Stability: of pairs active in week 1, **{len(w1 & w4)/len(w1):.0%}** are
     f"{len(w4 - w1)/len(w4):.0%} of week-4 pairs did not exist in week 1.")
 pfirst = df.groupby(["u", "c"])["day"].min()
 npd = pfirst.value_counts().sort_index()
-say(f"- New edges per day: {npd.iloc[0]:,} on day 0 (start-up effect), then median {npd.iloc[7:-1].median():,.0f}/day after the first week "
+say(f"- New edges per day: {npd.iloc[0]:,} on day 0 (start-up effect), then median {npd.iloc[7:].median():,.0f}/day after the first week "
     "→ this is the 'normal' rate of new access that an anomaly detector must beat.")
 pdays = w.groupby(["u", "c"]).size()
-say(f"- Days a pair is active: {pct(pdays)}; one-day-only pairs: {(pdays == 1).mean():.1%} (one-off access — the population where lateral movement hides).")
+say(f"- Days a pair is active: {pct(pdays)}; one-day-only pairs: {(pdays == 1).mean():.1%} (this can be normal, but attackers may also use a computer only briefly).")
 
 fig, ax = plt.subplots(2, 2, figsize=(13, 8))
 bins = np.logspace(0, np.log10(pe.max()) + 0.1, 40)
 ax[0, 0].hist(pe, bins=bins, color=BLUE); ax[0, 0].set(xscale="log", yscale="log", title="Events per (user, computer) pair", xlabel="events (log)", ylabel="pairs (log)")
 ax[0, 1].hist(top_share * 100, bins=40, color=BLUE); ax[0, 1].set(title="Share of a user's events on their top computer", xlabel="%", ylabel="users")
-ax[1, 0].bar(npd.index[:-1], npd.values[:-1], color=BLUE, width=0.75); ax[1, 0].set(yscale="log", title="New (first-seen) pairs per day", xlabel="day", ylabel="pairs (log)")
-ax[1, 1].hist(pdays, bins=range(1, 31), color=BLUE, rwidth=0.85); ax[1, 1].set(yscale="log", title="Days each pair is active", xlabel="days", ylabel="pairs (log)")
+ax[1, 0].bar(npd.index, npd.values, color=BLUE, width=0.75); ax[1, 0].set(yscale="log", title="New (first-seen) pairs per day", xlabel="day", ylabel="pairs (log)")
+ax[1, 1].hist(pdays, bins=np.arange(0.5, 29.5), color=BLUE, rwidth=0.85); ax[1, 1].set(yscale="log", title="Days each pair is active", xlabel="days", ylabel="pairs (log)")
 save(fig, "f4_pairs.png")
 
 # ===================================================================== F5 ENGINEERED
@@ -243,11 +245,11 @@ say("| feature | meaning |\n|---|---|\n"
     "| events / active_days / events_per_day | how much and how regularly the account is used |\n"
     "| distinct_computers / computers_per_day | breadth of access |\n"
     "| max_computers_one_day, burstiness | peak breadth vs normal (spikes ⇒ fan-out) |\n"
-    "| top_computer_share | loyalty to a home machine (low ⇒ roaming/admin) |\n"
+    "| top_computer_share | share of logins to their most-used computer |\n"
     "| night_share / weekend_share | off-hours behaviour |\n"
-    "| hub_share | share of traffic to servers (normal background) |\n"
+    "| hub_share | share of logins to hubs (100+ users) |\n"
     "| new_computers_after_wk1 | access growth after a baseline week |\n"
-    "| single_event_computers | hosts touched once — reconnaissance-like |")
+    "| single_event_computers | computers with only one login from this user |")
 say("\n**Distribution of each engineered feature:**\n")
 say(desc.round(2).to_markdown())
 corr = np.log1p(uf).corr(method="spearman")

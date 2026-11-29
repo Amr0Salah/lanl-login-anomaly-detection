@@ -23,7 +23,8 @@ BASELINE_DAYS = 7
 df = pd.read_csv(TXT, header=None, names=["time", "user", "computer"],
                  dtype={"time": "int32", "user": "category", "computer": "category"},
                  engine="pyarrow")
-df["day"] = (df["time"] // 86400).astype("int16")
+# The 25 logins in the final second are counted on day 27, not as a separate "day 28"
+df["day"] = (df["time"] // 86400).clip(upper=27).astype("int16")
 df["hour"] = ((df["time"] // 3600) % 24).astype("int8")
 
 # Global context per computer: how many users use it, who is its "owner"
@@ -37,7 +38,7 @@ comp_first = df.groupby("computer", observed=True)["time"].min()   # when the co
 def classify(c):
     k = comp_users.get(c, 0)
     if k >= 100:
-        return "hub/server (>=100 users)"
+        return "hub (>=100 users)"
     if k >= 10:
         return "shared (10-99 users)"
     if k >= 2:
@@ -88,7 +89,7 @@ for U in TARGETS:
     say(f"- Share of events in quiet hours (23–05): {hours[[23,0,1,2,3,4,5]].sum()/len(d):.1%}")
     secs = (d["time"] % 86400)
     top_sec = secs.value_counts().head(5)
-    say(f"- Most common second-of-day values (repeat across days ⇒ scheduled job): "
+    say(f"- Most common second-of-day values (repeated times could come from a scheduled job): "
         + ", ".join(f"{s//3600:02d}:{(s%3600)//60:02d}:{s%60:02d} ×{n}" for s, n in top_sec.items()))
     gaps = np.diff(np.sort(d["time"].values))
     gaps = gaps[gaps > 0]
@@ -130,14 +131,16 @@ for U in TARGETS:
     others = others[others["computer"].map(comp_users) < 100]  # ignore hubs everyone uses
     peer = others.groupby("user", observed=True)["computer"].nunique().nlargest(8)
     say("\n## Peer accounts (overlap on non-hub computers)")
-    say("Accounts that share many of the same machines may be the same team/tool (e.g. another admin account).\n")
+    say("Accounts that share many of the same machines could be related, but this does not confirm it.\n")
     say(pd.DataFrame({"user": peer.index.astype(str), "shared_computers": peer.values,
                       "their_total_computers": [df.loc[df['user']==u, 'computer'].nunique() for u in peer.index]}
                      ).to_markdown(index=False))
 
     # --- chart
     fig, ax = plt.subplots(1, 3, figsize=(16, 4))
-    daily[["computers", "new_computers"]].plot(kind="bar", ax=ax[0], color=["#3b6ea5", "#c0504d"])
+    # Include days with no activity, so the dashed line is always between days 6 and 7
+    all_days = daily[["computers", "new_computers"]].reindex(range(28), fill_value=0)
+    all_days.plot(kind="bar", ax=ax[0], color=["#3b6ea5", "#c0504d"])
     ax[0].axvline(BASELINE_DAYS - 0.5, ls="--", c="gray"); ax[0].set_title(f"{U}: computers per day")
     hours.plot(kind="bar", ax=ax[1], color="#3b6ea5"); ax[1].set_title(f"{U}: events by hour")
     ax[2].scatter(d["time"] / 86400, d["computer"].astype("category").cat.codes, s=1, c="#3b6ea5")

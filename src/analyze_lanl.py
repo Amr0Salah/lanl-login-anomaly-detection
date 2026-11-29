@@ -10,6 +10,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["axes.axisbelow"] = True
 import numpy as np
 import pandas as pd
 
@@ -32,7 +33,8 @@ df["u"] = df["user"].cat.codes.astype("int32")
 df["c"] = df["computer"].cat.codes.astype("int32")
 users = df["user"].cat.categories
 comps = df["computer"].cat.categories
-df["day"] = (df["time"] // 86400).astype("int16")
+# The 25 logins in the final second are counted on day 27, not as a separate "day 28"
+df["day"] = (df["time"] // 86400).clip(upper=27).astype("int16")
 df["hour"] = ((df["time"] // 3600) % 24).astype("int8")
 df["dow"] = (df["day"] % 7).astype("int8")
 
@@ -64,13 +66,13 @@ say(f"- Busiest hour-of-day offset: {per_hour.idxmax()} ({per_hour.max():,}); "
     f"quietest: {per_hour.idxmin()} ({per_hour.min():,})")
 say(f"- Day-of-week offset (0 = first day of collection) totals: "
     + ", ".join(f"{d}:{v/1e6:.1f}M" for d, v in per_dow.items()))
-say("  (Start time is anonymised; low days/hours indicate weekends / nights.)")
+say("  (The real start time is unknown. Quieter days and hours may be weekends and nights.)")
 
 fig, ax = plt.subplots(1, 2, figsize=(14, 4))
 per_day.plot(kind="bar", ax=ax[0], color="#3b6ea5")
-ax[0].set_title("Authentication events per day"); ax[0].set_xlabel("day"); ax[0].set_ylabel("events")
+ax[0].set_title("Logins per day"); ax[0].set_xlabel("day"); ax[0].set_ylabel("logins")
 per_hour.plot(kind="bar", ax=ax[1], color="#3b6ea5")
-ax[1].set_title("Events by hour-of-day offset"); ax[1].set_xlabel("hour")
+ax[1].set_title("Logins by hour (from the start of the data)"); ax[1].set_xlabel("hour")
 plt.tight_layout(); plt.savefig(os.path.join(OUT, "temporal.png"), dpi=120); plt.close()
 
 # ---------------------------------------------------------------- 3. users
@@ -87,7 +89,7 @@ say(f"- Users touching exactly 1 computer: {(ustats['distinct_computers']==1).me
 say(f"- Users active on only 1 day: {(ustats['active_days']==1).sum():,}")
 top_share = u_events.sort_values(ascending=False).head(int(len(u_events)*0.01)).sum() / n
 say(f"- Top 1% of users generate **{top_share:.1%}** of all events")
-say("\n**Top 10 users by distinct computers (possible service/admin accounts or lateral movement):**\n")
+say("\n**Top 10 users by distinct computers:**\n")
 say(ustats.sort_values("distinct_computers", ascending=False).head(10).to_markdown())
 say("\n**Top 10 users by event volume:**\n")
 say(ustats.sort_values("events", ascending=False).head(10).to_markdown())
@@ -109,8 +111,8 @@ cstats.index = comps[cstats.index]
 q = cstats["distinct_users"].quantile([.5, .9, .99])
 say(f"- Distinct users per computer: median {q[.5]:.0f}, p90 {q[.9]:.0f}, p99 {q[.99]:.0f}, "
     f"max {cstats['distinct_users'].max():,}")
-say(f"- Computers used by a single user: {(cstats['distinct_users']==1).mean():.1%} (likely personal workstations)")
-say("\n**Top 10 computers by distinct users (likely servers / shared hosts):**\n")
+say(f"- Computers used by a single user: {(cstats['distinct_users']==1).mean():.1%} (the data does not confirm computer types)")
+say("\n**Top 10 computers by distinct users:**\n")
 say(cstats.sort_values("distinct_users", ascending=False).head(10).to_markdown())
 cstats.sort_values("distinct_users", ascending=False).to_csv(os.path.join(OUT, "computer_stats.csv"))
 
@@ -146,7 +148,7 @@ say(spikes.sort_values("z", ascending=False).head(15)[["user", "day", "n", "mean
     .rename(columns={"n": "computers_that_day", "mean": "usual_avg"}).round(1).to_markdown(index=False))
 spikes.to_csv(os.path.join(OUT, "daily_spikes.csv"), index=False)
 
-# 5d. fan-out within one hour (rapid spread, typical of lateral movement / scanning)
+# 5d. many computers within one hour
 df["hbin"] = (df["time"] // 3600).astype("int32")
 uh = df[["u", "hbin", "c"]].drop_duplicates().groupby(["u", "hbin"]).size().rename("n").reset_index()
 uh["user"] = users[uh["u"]]
@@ -167,7 +169,7 @@ say(pd.DataFrame({"user": users[ns.index], "night_share": ns.values.round(3),
 
 fig, ax = plt.subplots(figsize=(10, 4))
 new_per_day.plot(kind="bar", ax=ax, color="#c0504d")
-ax.set_yscale("log"); ax.set_title("First-seen user→computer edges per day (log)")
+ax.set_yscale("log"); ax.set_title("New user-computer pairs per day (log scale)")
 ax.set_xlabel("day")
 plt.tight_layout(); plt.savefig(os.path.join(OUT, "new_edges.png"), dpi=120); plt.close()
 
