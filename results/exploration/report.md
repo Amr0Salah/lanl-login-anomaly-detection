@@ -12,10 +12,10 @@
 - Avg events/sec: 27.7
 
 ## 2. Temporal patterns
-- Events/day: mean 2,312,236, min 25 (day 28), max 3,399,808 (day 24)
+- Events/day: mean 2,394,816, min 499,695 (day 5), max 3,399,808 (day 24)
 - Busiest hour-of-day offset: 10 (3,874,167); quietest: 3 (1,999,281)
 - Day-of-week offset (0 = first day of collection) totals: 0:10.0M, 1:11.7M, 2:12.3M, 3:11.9M, 4:9.5M, 5:5.7M, 6:5.9M
-  (Start time is anonymised; low days/hours indicate weekends / nights.)
+  (The real start time is unknown. Quieter days and hours may be weekends and nights.)
 
 ## 3. User behaviour
 - Distinct computers per user: median 9, p90 19, p99 40, p99.9 81, max 626
@@ -23,14 +23,14 @@
 - Users active on only 1 day: 198
 - Top 1% of users generate **32.4%** of all events
 
-**Top 10 users by distinct computers (possible service/admin accounts or lateral movement):**
+**Top 10 users by distinct computers:**
 
 |       |   events |   distinct_computers |   active_days |
 |:------|---------:|---------------------:|--------------:|
 | U4075 |    10523 |                  626 |            28 |
 | U4258 |    16377 |                  182 |            27 |
 | U8060 |    27791 |                  178 |            24 |
-| U12   |  2676710 |                  164 |            29 |
+| U12   |  2676710 |                  164 |            28 |
 | U5204 |     5641 |                  161 |            28 |
 | U7966 |      348 |                  134 |            20 |
 | U570  |    37116 |                   92 |            28 |
@@ -42,22 +42,22 @@
 
 |       |   events |   distinct_computers |   active_days |
 |:------|---------:|---------------------:|--------------:|
-| U12   |  2676710 |                  164 |            29 |
+| U12   |  2676710 |                  164 |            28 |
 | U13   |  1194429 |                   15 |            28 |
 | U128  |   900805 |                    6 |            24 |
 | U4148 |   796339 |                    5 |            28 |
 | U60   |   696906 |                   27 |            28 |
-| U112  |   656954 |                   19 |            29 |
+| U112  |   656954 |                   19 |            28 |
 | U77   |   596461 |                    5 |            28 |
 | U124  |   571272 |                   29 |            28 |
-| U438  |   513249 |                   11 |            29 |
+| U438  |   513249 |                   11 |            28 |
 | U156  |   487611 |                   21 |            28 |
 
 ## 4. Computer behaviour
 - Distinct users per computer: median 1, p90 4, p99 48, max 5,188
-- Computers used by a single user: 63.5% (likely personal workstations)
+- Computers used by a single user: 63.5% (the data does not confirm computer types)
 
-**Top 10 computers by distinct users (likely servers / shared hosts):**
+**Top 10 computers by distinct users:**
 
 |      |   events |   distinct_users |
 |:-----|---------:|-----------------:|
@@ -95,7 +95,7 @@
 | U4075  |    23 |              21 |
 | U1444  |    24 |              21 |
 
-- User-days with distinct-computer count > 4σ above the user's own mean (and ≥ 20 computers): **2** across **2** users
+- User-days with distinct-computer count > 4σ above the user's own mean (and ≥ 20 computers): **3** across **3** users
 
 **Top 15 spikes:**
 
@@ -103,6 +103,7 @@
 |:-------|------:|---------------------:|------------:|----:|
 | U1444  |    24 |                   25 |         4.6 | 4.4 |
 | U3748  |    17 |                   28 |         5.9 | 4.2 |
+| U12    |     1 |                  153 |       127.8 | 4   |
 
 **Top 15 user-hours by distinct computers reached (fast fan-out):**
 
