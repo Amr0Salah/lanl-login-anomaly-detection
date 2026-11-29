@@ -12,6 +12,7 @@ import time
 import numpy as np
 from sklearn.metrics import roc_auc_score
 
+from experiment_results import save_results
 from lanl_common import MODEL_DIR, TRAIN_END_DAY, count_matrix, load_events, train_als
 
 rng = np.random.default_rng(0)
@@ -90,6 +91,16 @@ print("Anomaly ROC-AUC (real new access vs. simulated attacker access):")
 print(f"                         ALS     popularity")
 print(f"  random computers:     {auc_uni[0]:.3f}   {auc_uni[1]:.3f}")
 print(f"  popular servers:      {auc_pop[0]:.3f}   {auc_pop[1]:.3f}")
+
+save_results("als", {
+    "train_days": [1, TRAIN_END_DAY], "test_days": [TRAIN_END_DAY + 1, 28],
+    "factors": 64, "regularisation": 0.1, "alpha": 10.0, "iterations": 12, "seed": 0,
+}, {
+    "train_pairs": int(seen.nnz), "new_test_pairs": int(new_pairs.nnz), "tested_users": len(eval_users),
+    "recall_at_10": {"als": rec_als, "popularity": rec_pop},
+    "auc_random_computers": {"als": auc_uni[0], "popularity": auc_uni[1]},
+    "auc_popularity_weighted_computers": {"als": auc_pop[0], "popularity": auc_pop[1]},
+})
 
 np.savez(
     os.path.join(MODEL_DIR, "affinity_als.npz"),

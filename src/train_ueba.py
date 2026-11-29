@@ -16,6 +16,7 @@ import pandas as pd
 from sklearn.ensemble import IsolationForest
 from sklearn.metrics import roc_auc_score
 
+from experiment_results import save_results
 from lanl_common import MODEL_DIR, count_matrix, load_events, train_als
 from paths import EXPERIMENTS_DIR
 
@@ -116,6 +117,7 @@ def inject(scenario):
 
 print(f"\n=== UEBA results: {len(test_days):,} test user-days, {N_ATTACKS} injected takeovers ===")
 print(f"{'scenario':20s}{'method':34s}{'ROC-AUC':>9s}{'caught in top 1%':>18s}")
+attack_results = {}
 for scenario in ("lateral movement", "stealthy takeover"):
     f = add_zscores(user_day_features(inject(scenario)), stats)
     label = f.index.isin(victims).astype(int)
@@ -128,7 +130,9 @@ for scenario in ("lateral movement", "stealthy takeover"):
         score = score + rng.uniform(0, 1e-6, len(score))  # break ties fairly
         cutoff = np.quantile(score, 1 - ALERT_BUDGET)
         caught = (score[label == 1] >= cutoff).mean()
-        print(f"{scenario:20s}{name:34s}{roc_auc_score(label, score):9.3f}{caught:17.1%}")
+        auc = roc_auc_score(label, score)
+        attack_results.setdefault(scenario, {})[name] = {"auc": auc, "caught_top_1_percent": caught}
+        print(f"{scenario:20s}{name:34s}{auc:9.3f}{caught:17.1%}")
 
 # ---- Most anomalous REAL user-days in the test week (for an analyst) ---------
 real = add_zscores(test_days.copy(), stats)
@@ -140,6 +144,14 @@ cols = ["user", "day", "anomaly_score", "n_events", "n_computers", "n_new_comput
 top[cols].round(3).to_csv(os.path.join(EXPERIMENTS_DIR, "top_alerts_test_week.csv"), index=False)
 print("\nTop 5 real anomalies in the test week:")
 print(top[cols].head(5).round(2).to_string(index=False))
+
+save_results("ueba", {
+    "als_days": [1, BASELINE_END], "user_normal_days": [8, BASELINE_END],
+    "fit_days": [BASELINE_END + 1, FIT_END], "test_days": [FIT_END + 1, 28], "trees": 300, "seed": 0,
+    "low_affinity": LOW_AFFINITY, "alert_budget": ALERT_BUDGET, "attacks_per_scenario": N_ATTACKS, "features": FEATURES,
+}, {
+    "fit_user_days": len(fit_days), "test_user_days": len(test_days), "attacks": attack_results,
+})
 
 joblib.dump({"detector": detector, "features": FEATURES, "user_factors": X, "computer_factors": Y,
              "popularity": popularity, "user_stats": stats}, os.path.join(MODEL_DIR, "ueba_detector.joblib"))

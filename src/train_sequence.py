@@ -14,6 +14,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
+from experiment_results import save_results
 from lanl_common import MODEL_DIR, TRAIN_END_DAY, load_events
 
 CTX = 64                 # tokens per training window
@@ -90,6 +91,7 @@ model = NextComputerGRU(n_computers + 1, n_users).to(DEVICE)
 opt = torch.optim.Adam(model.parameters(), lr=2e-3)
 loss_fn = nn.CrossEntropyLoss()
 
+train_losses = []
 for epoch in range(EPOCHS):
     model.train()
     perm = torch.randperm(len(train_x))
@@ -102,6 +104,7 @@ for epoch in range(EPOCHS):
         loss = loss_fn(model.out(h[mask]), y[mask])
         opt.zero_grad(); loss.backward(); opt.step()
         total += loss.item() * int(mask.sum()); count += int(mask.sum())
+    train_losses.append(total / count)
     print(f"epoch {epoch + 1}/{EPOCHS}  train loss {total / count:.3f}  ({time.time() - t_start:.0f}s)")
 
 # ---- Evaluate on days 22–28 ---------------------------------------------------
@@ -148,6 +151,18 @@ for name, (h1, h10) in b_hits.items():
     label = "Personal frequency" if name == "frequency" else "Personal Markov (prev->next)"
     print(f"{label:28s}{h1 / n_pred:8.3f}{h10 / n_pred:8.3f}")
 print(f"GRU perplexity: {np.exp(nll_sum / n_pred):.1f}  (out of {n_computers:,} computers)")
+
+save_results("gru", {
+    "train_days": [1, TRAIN_END_DAY], "test_days": [TRAIN_END_DAY + 1, 28],
+    "embedding": 64, "hidden": 256, "learning_rate": 2e-3, "epochs": EPOCHS, "batch": BATCH, "context": CTX,
+    "max_windows_per_user": MAX_WINDOWS_PER_USER, "max_test_per_user": MAX_TEST_PER_USER, "seed": 0, "device": DEVICE,
+}, {
+    "logins_after_collapsing_repeats": int(len(tok)), "training_windows": len(train_x), "test_predictions": n_pred,
+    "train_loss_by_epoch": train_losses,
+    "accuracy_top_1": {"gru": hits1 / n_pred, **{k: v[0] / n_pred for k, v in b_hits.items()}},
+    "accuracy_top_10": {"gru": hits10 / n_pred, **{k: v[1] / n_pred for k, v in b_hits.items()}},
+    "perplexity": np.exp(nll_sum / n_pred), "seconds": time.time() - t_start,
+})
 
 torch.save(
     {"state_dict": model.state_dict(), "n_users": n_users, "n_computers": n_computers, "ctx": CTX},
