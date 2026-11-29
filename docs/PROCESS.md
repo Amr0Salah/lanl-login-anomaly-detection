@@ -161,3 +161,38 @@ The Isolation Forest could learn attacks in its training data as normal. One ide
 This led to a proposed process in which **the model creates alerts and analysts investigate them**. Analysts mark each alert as **Malicious**, **Harmless** or **Unclear**. Escalation is recorded separately. Confirmed malicious activity would be removed from the training data, user history and reference data. Missed attacks could still remain, so a random sample without alerts should also be reviewed.
 
 **This process has not been implemented.** See the [incident triage guide](INCIDENT_TRIAGE.md).
+
+## 6. Organising the project and building the report
+
+**29 November 2026**
+
+**Goal:** make the project easier to understand, rerun and share.
+
+### 6.1 Project folders
+
+Most project files were in the main folder, and some scripts needed to be run from there. Files were moved into `data`, `docs`, `models`, `results` and `src`. The scripts that use the LANL data now get their file locations from `src/paths.py`. **Model calculations were not changed.**
+
+Nine scripts were run in a temporary copy. The tables, charts and reports they created, including the prepared data file, matched the saved files exactly. The ALS and UEBA metrics also matched the recorded results.
+
+**Not fully tested:** only the syntax of `train_sequence.py` was checked. The `.bz2` extraction and Kaggle loader were not run, and the packages were not installed in a new environment.
+
+### 6.2 Public report
+
+| Problem | What changed |
+|---|---|
+| The earlier report did not include any of the 14 saved figures. | All 14 were added, with captions and descriptions for screen readers. |
+| Some saved figures have known problems. | The report explains them. **The figures themselves have not been fixed.** |
+| Some computer-group login totals looked exact but came from rounded values. | They were replaced with exact totals. |
+| The first interactive chart colours failed an accessibility check. | New colours passed the colour-blindness check in light and dark mode. Values and tables were kept because two light-mode colours have low contrast. |
+| The longer single-page report was hard to navigate. | It was split into **16 pages**. The left menu stays visible, and the current heading is highlighted during scrolling. On phones, the menu opens with a **Contents** button. |
+| Keeping 16 separate pages consistent by hand could cause mistakes. | `build_report.py` creates them from shared files. It stops if a required result is missing or a link between sections is invalid. |
+
+A comparison with the single-page report found that its numbers, table rows, list items and figures were all kept. The menu was tested in Chrome on all 16 pages. Its links worked, but **All v3 alerts** may not be highlighted during scrolling because it is close to the end of its page. The report has not been tested on GitHub Pages.
+
+Some numbers in the report still need to be **updated by hand**, including those in the text and the ALS, GRU and second UEBA performance results.
+
+### 6.3 Git history
+
+Git tracking was planned after this work was finished. The history uses **small commits with the final files**, and keeps code and saved results separate. This document is added in stages to explain how the work developed.
+
+Earlier versions were not recreated because the full set was not available. Some earlier report versions also contained claims that were later corrected. Commits are not backdated.
