@@ -3,6 +3,9 @@
 __pycache__/
 *.py[cod]
 
+# Website files are collected by src/build_site.py
+/_site/
+
 # Data files are too large for Git (see data/README.md)
 /data/raw/*
 /data/interim/*
