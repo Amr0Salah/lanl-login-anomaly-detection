@@ -1,0 +1,147 @@
+{
+ "note": "Validation data only (days 28-41). Not part of the final test.",
+ "training_windows": 204199,
+ "train_loss_by_epoch": [
+  1.8978754480144404,
+  0.8459385027568684,
+  0.7665209481430001
+ ],
+ "real_first_visits": 387613,
+ "median_surprise": {
+  "real_user_days": 3.535178627737123,
+  "added_computers": {
+   "burst 10": 20.914915084838867,
+   "burst 20": 20.819904327392578,
+   "burst 3": 20.847942352294922,
+   "burst 5": 20.542529106140137,
+   "familiar computers at night": 8.690078258514404,
+   "one new computer": 19.208918571472168,
+   "popular computers": 16.46581268310547,
+   "routine account": 20.297324180603027,
+   "slow": 18.56736469268799
+  }
+ },
+ "surprise_alone": {
+  "recall": {
+   "burst 10": {
+    "0.1": 0.044,
+    "0.5": 0.232,
+    "1.0": 0.412
+   },
+   "burst 20": {
+    "0.1": 0.03,
+    "0.5": 0.2,
+    "1.0": 0.384
+   },
+   "burst 3": {
+    "0.1": 0.04,
+    "0.5": 0.244,
+    "1.0": 0.414
+   },
+   "burst 5": {
+    "0.1": 0.026,
+    "0.5": 0.182,
+    "1.0": 0.386
+   },
+   "familiar computers at night": {
+    "0.1": 0.0,
+    "0.5": 0.006,
+    "1.0": 0.01
+   },
+   "one new computer": {
+    "0.1": 0.022,
+    "0.5": 0.132,
+    "1.0": 0.262
+   },
+   "popular computers": {
+    "0.1": 0.008,
+    "0.5": 0.074,
+    "1.0": 0.146
+   },
+   "routine account": {
+    "0.1": 0.0,
+    "0.5": 0.041666666666666664,
+    "1.0": 0.275
+   },
+   "slow": {
+    "0.1": 0.076,
+    "0.5": 0.346,
+    "1.0": 0.5
+   }
+  },
+  "auc": {
+   "burst 10": 0.9837163989645074,
+   "burst 20": 0.9843745764575358,
+   "burst 3": 0.9827500524742876,
+   "burst 5": 0.9829860368419474,
+   "familiar computers at night": 0.7785826744895,
+   "one new computer": 0.9724878609481353,
+   "popular computers": 0.9510501254385352,
+   "routine account": 0.9846216187401508,
+   "slow": 0.9858110525842336
+  },
+  "average_recall": {
+   "0.1": 0.027333333333333334,
+   "0.5": 0.16196296296296298,
+   "1.0": 0.3098888888888889
+  },
+  "average_auc": 0.9562644885487592,
+  "real_alerts": {
+   "alerts": 501,
+   "share_of_user_days": 0.005007546302311867,
+   "per_day_average": 35.785714285714285,
+   "per_day_highest": 64,
+   "users": 349,
+   "most_from_one_user": 12,
+   "share_from_repeat_users": 0.249500998003992,
+   "share_from_routine_accounts": 0.001996007984031936
+  }
+ },
+ "combined_with_v3": {
+  "v3 only": {
+   "real_alerts_per_day": 35.785714285714285,
+   "recall": {
+    "burst 3": 0.984,
+    "burst 5": 1.0,
+    "burst 10": 1.0,
+    "burst 20": 1.0,
+    "routine account": 0.9666666666666667,
+    "popular computers": 0.474,
+    "one new computer": 0.036,
+    "slow": 0.092,
+    "familiar computers at night": 0.004,
+    "average of all nine": 0.6174074074074074
+   }
+  },
+  "v3 + surprise, +0.25%": {
+   "real_alerts_per_day": 53.642857142857146,
+   "recall": {
+    "burst 3": 0.984,
+    "burst 5": 1.0,
+    "burst 10": 1.0,
+    "burst 20": 1.0,
+    "routine account": 0.9666666666666667,
+    "popular computers": 0.474,
+    "one new computer": 0.112,
+    "slow": 0.324,
+    "familiar computers at night": 0.006,
+    "average of all nine": 0.6518518518518519
+   }
+  },
+  "v3 + surprise, +0.5%": {
+   "real_alerts_per_day": 71.5,
+   "recall": {
+    "burst 3": 0.984,
+    "burst 5": 1.0,
+    "burst 10": 1.0,
+    "burst 20": 1.0,
+    "routine account": 0.9666666666666667,
+    "popular computers": 0.474,
+    "one new computer": 0.214,
+    "slow": 0.49,
+    "familiar computers at night": 0.008,
+    "average of all nine": 0.6818518518518518
+   }
+  }
+ }
+}
