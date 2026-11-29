@@ -1,0 +1,31 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Data files are too large for Git (see data/README.md)
+/data/raw/*
+/data/interim/*
+/data/processed/*
+!/data/raw/.gitkeep
+!/data/interim/.gitkeep
+!/data/processed/.gitkeep
+
+# Trained models can be recreated with the scripts in src/ (see README.md)
+/models/*
+!/models/.gitkeep
+
+# Secrets
+.env
+kaggle.json
+
+# Local editor, system and Claude Code files
+# (CLAUDE.md and .claude/ contain paths from this computer)
+.vscode/
+.idea/
+.DS_Store
+/.claude/
+/CLAUDE.md
+
+#local WIP documentaiton
+/WIP
