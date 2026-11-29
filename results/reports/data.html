@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data and method | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: Three fields, from logins to ranked user-days">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html" aria-current="page"><span class="num">2</span>Data and method</a>
+<ol class="sub"><li><a href="#data-fields">Data fields</a></li><li><a href="#what-is-missing">What is missing</a></li><li><a href="#how-the-analysis-was-done">How the analysis was done</a></li><li><a href="#how-days-are-numbered">How days are numbered</a></li></ol></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="data">
+  <div class="eyebrow">2 · Data and method</div>
+  <h1>Three fields, from logins to ranked user-days</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious.</p>
+  <p>The data is one of nine files from Los Alamos National Laboratory's (LANL) <a href="https://csr.lanl.gov/data/auth/">User-Computer Authentication Associations in Time</a> dataset. LANL describes each file as covering 30 days, but the timestamps in this one cover 28. Each row is a <b>successful login</b>. For example, <code>1,U1,C1</code> means that user U1 logged in to computer C1 at second 1.</p>
+  <h2 id="data-fields">Data fields</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Field</th><th>Meaning</th><th>What to keep in mind</th></tr></thead>
+    <tbody>
+      <tr><td><code>time</code></td><td>Seconds offset, from 1 to 2,419,200</td><td>The real dates and clock times are not provided. Only 888 seconds have no logins.</td></tr>
+      <tr><td><code>user</code></td><td>Anonymised account, U1–U9924</td><td>The data does not show whether an account belongs to a person or a service.</td></tr>
+      <tr><td><code>computer</code></td><td>Anonymised computer the user logged in to, C1–C14822</td><td>The computer the login came from is not recorded.</td></tr>
+    </tbody>
+  </table></div>
+  <p>The rows are in time order, with no missing values or exact duplicates. User and computer IDs follow the order in which they first appear, so their numbers are <b>not used as model features</b>.</p>
+  <h2 id="what-is-missing">What is missing</h2>
+  <p>The data does not include attack labels, failed logins, source computers, locations, login types or user roles. LANL also removed some Active Directory servers and their login events.</p>
+  <h2 id="how-the-analysis-was-done">How the analysis was done</h2>
+  <ol>
+    <li>Check the data and explore activity by time, user, computer and user-computer pair.</li>
+    <li>Look for unusual activity, then investigate four accounts.</li>
+    <li>Combine logins into <b>user-days</b>: one user's activity on one active day.</li>
+    <li>Compare three Isolation Forest versions using simulated attacks, then review alerts in the original data.</li>
+    <li>Test recommendations, next-computer prediction and a second anomaly detector.</li>
+  </ol>
+  <h2 id="how-days-are-numbered">How days are numbered</h2>
+  <div class="callout info">Days run from <b>0 to 27</b>, except in the additional experiments, where they run from <b>1 to 28</b>. Add 1 to convert from the first numbering to the second. The day boundaries differ by one second. Hours are counted from the start of the data, so they may not match real clock times.</div>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="index.html"><small>← Previous</small>Main findings</a>
+<a class="next" rel="next" href="time.html"><small>Next →</small>Activity over time</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

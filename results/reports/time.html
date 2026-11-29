@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity over time | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: A weekly pattern with constant background activity">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html" aria-current="page"><span class="num">3</span>Activity over time</a>
+<ol class="sub"><li><a href="#daily-and-hourly-activity">Daily and hourly activity</a></li><li><a href="#key-patterns">Key patterns</a></li><li><a href="#detailed-charts">Detailed charts</a></li></ol></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="time">
+  <div class="eyebrow">3 · Activity over time</div>
+  <h1>A weekly pattern with constant background activity</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <h2 id="daily-and-hourly-activity">Daily and hourly activity</h2>
+  <div class="grid2">
+    <div class="chart">
+      <div class="chart-title">Logins per day (millions)</div>
+      <div class="cols" id="days" data-chart='{"type": "columns", "values": [3.02, 3.18, 2.78, 3.23, 2.39, 0.5, 1.73, 1.7, 3.07, 3.25, 3.19, 2.63, 1.89, 0.86, 2.95, 2.58, 2.86, 2.12, 1.63, 1.28, 1.14, 2.31, 2.88, 3.38, 3.4, 2.86, 2.07, 2.19], "name": "Day", "unit": "million logins", "weekend": true}' role="group" aria-label="Logins per day. The lowest is day 5 at 0.5 million and the highest is day 24 at 3.4 million."></div>
+      <div class="axis"><span>day 0</span><span>27</span></div>
+      <div class="legend"><span><i class="k-c"></i>Other days</span><span><i class="k-m"></i>Assumed weekend</span></div>
+    </div>
+    <div class="chart">
+      <div class="chart-title">Logins by hour, all days (millions)</div>
+      <div class="cols" id="hours" data-chart='{"type": "columns", "values": [2.09, 2.07, 2.03, 2.0, 2.01, 2.03, 2.31, 3.14, 3.74, 3.87, 3.87, 3.76, 3.68, 3.81, 3.86, 3.83, 3.35, 2.72, 2.27, 2.24, 2.16, 2.12, 2.07, 2.02], "name": "Hour", "unit": "million logins"}' role="group" aria-label="Logins by hour. The lowest is hour 3 at 2.0 million and the highest is hour 10 at 3.9 million."></div>
+      <div class="axis"><span>hour 0</span><span>23</span></div>
+      <p class="small">Hover over a bar, or select it with the keyboard, to see its value.</p>
+    </div>
+  </div>
+  <h2 id="key-patterns">Key patterns</h2>
+  <ul>
+    <li><b>Daily pattern:</b> activity rises around hour 7, stays high during hours 8–15 and then falls. Hour 10 is the busiest, with 1.9 times the activity of the quietest hour (hour 3).</li>
+    <li><b>Weekly pattern:</b> two positions in each seven-day cycle have about 53% of the average activity of the others. This fits a weekend but does not prove it. Day 5 is the quietest, and the cause is unknown.</li>
+    <li><b>Background activity:</b> hour 3 still has 52% of the logins in the busiest hour. Automated accounts could explain this, but the data cannot confirm it.</li>
+    <li><b>Short peaks:</b> there are about 27.7 logins per second on average. The busiest second has 1,025, at <code>time = 112928</code>.</li>
+  </ul>
+  <h2 id="detailed-charts">Detailed charts</h2>
+  <figure><a href="../features/f1_time.png"><img src="../features/f1_time.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per day, logins by hour, average logins for each weekday and hour, and the number of logins per second."></a><figcaption><b>Figure 1. Activity over time.</b> The heatmap shows the busiest periods around the middle of the assumed working week. In the logins-per-second chart, the last bar combines two values, so it is <b>not a real spike</b>. Seconds with more logins are not shown.</figcaption></figure>
+  <figure><a href="../exploration/temporal.png"><img src="../exploration/temporal.png" width="1680" height="480" loading="lazy" alt="Two bar charts showing total logins by day and by hour."></a><figcaption><b>Figure 2. Daily and hourly totals.</b> These are the totals from the first analysis. "Day 28" contains only the final second of data, with 25 logins. <b>It is not a full day.</b></figcaption></figure>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="data.html"><small>← Previous</small>Data and method</a>
+<a class="next" rel="next" href="users.html"><small>Next →</small>Users</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

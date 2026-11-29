@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detection results | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: v3 finds more attacks on ordinary users, but fewer than v1 on routine accounts">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html" aria-current="page"><span class="num">11</span>Detection results</a>
+<ol class="sub"><li><a href="#how-the-models-were-tested">How the models were tested</a></li><li><a href="#results-by-alert-limit">Results by alert limit</a></li><li><a href="#results-by-attack-type">Results by attack type</a></li><li><a href="#full-results">Full results</a></li><li><a href="#which-accounts-appear-in-the-alerts">Which accounts appear in the alerts?</a></li><li><a href="#why-v3-was-chosen">Why v3 was chosen</a></li></ol></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="results">
+  <div class="eyebrow">11 · Detection results</div>
+  <h1>v3 finds more attacks on ordinary users, but fewer than v1 on routine accounts</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <h2 id="how-the-models-were-tested">How the models were tested</h2>
+  <p>To test the models, <b>115 simulated lateral-movement attacks</b> were added. There were 25 attacks for each size of 3, 5, 10 and 20 new computers on ordinary users, and 15 attacks with 10 new computers on <a href="model.html#definitions">routine accounts</a>, which normally use many computers. Each computer received 1–2 logins, all within one hour. The main measure is <b>recall at an alert limit</b>: the share of simulated attacks found among the highest-scoring user-days.</p>
+  <h2 id="results-by-alert-limit">Results by alert limit</h2>
+  <div class="grid2">
+    <div class="chart">
+      <div class="chart-title">Ordinary-user attacks caught, by alert limit</div>
+      <div class="groups" id="limits-chart" data-chart='{"type": "grouped", "categories": ["Top 0.1%", "Top 0.5%", "Top 1%"], "names": ["v1", "v2", "v3"], "values": [[43, 80, 92], [44, 82, 92], [48, 93, 99]]}'></div>
+      <div class="legend"><span><i class="k-a"></i>v1</span><span><i class="k-b"></i>v2</span><span><i class="k-c"></i>v3</span></div>
+    </div>
+    <div class="chart">
+      <div class="chart-title">Routine-account attacks caught, by alert limit</div>
+      <div class="groups" id="routine-chart" data-chart='{"type": "grouped", "categories": ["Top 0.1%", "Top 0.5%", "Top 1%"], "names": ["v1", "v2", "v3"], "values": [[67, 100, 100], [20, 87, 87], [27, 87, 93]]}'></div>
+      <div class="legend"><span><i class="k-a"></i>v1</span><span><i class="k-b"></i>v2</span><span><i class="k-c"></i>v3</span></div>
+    </div>
+  </div>
+  <p class="small">The limits are about 7, 34 and 67 alerts per day on average. There are 100 ordinary-user attacks but only 15 on routine accounts, so one routine-account attack changes the result by about 7 percentage points.</p>
+  <h2 id="results-by-attack-type">Results by attack type</h2>
+  <figure class="narrow"><a href="../anomaly_detection/detection_by_model.png"><img src="../anomaly_detection/detection_by_model.png" width="1035" height="506" loading="lazy" alt="Grouped bar chart comparing v1, v2 and v3. v3 catches 72% of attacks with 3 computers, compared with 20% for v1 and 28% for v2. All versions catch all ordinary-user attacks with 5, 10 and 20 computers. On routine accounts, v1 catches 100%, and v2 and v3 catch 87%."></a><figcaption><b>Figure 13. Simulated attacks caught in the top 0.5%.</b> The main improvement in v3 is for attacks on ordinary users with <b>three new computers</b>. All versions catch the larger ordinary-user attacks at this limit. This saved chart uses different colours from the charts above. v1 performs best on routine accounts, although these 15 accounts are not confirmed as administrators.</figcaption></figure>
+  <h2 id="full-results">Full results</h2>
+  <div class="tbl"><table><thead><tr><th>Attack group</th><th class="n">v1, top 0.1%</th><th class="n">v1, top 0.5%</th><th class="n">v1, top 1%</th><th class="n">v2, top 0.1%</th><th class="n">v2, top 0.5%</th><th class="n">v2, top 1%</th><th class="n">v3, top 0.1%</th><th class="n">v3, top 0.5%</th><th class="n">v3, top 1%</th></tr></thead><tbody>
+<tr><td>3 computers</td><td class="n">0%</td><td class="n">20%</td><td class="n">68%</td><td class="n">0%</td><td class="n">28%</td><td class="n">68%</td><td class="n">0%</td><td class="n">72%</td><td class="n">96%</td></tr>
+<tr><td>5 computers</td><td class="n">0%</td><td class="n">100%</td><td class="n">100%</td><td class="n">4%</td><td class="n">100%</td><td class="n">100%</td><td class="n">8%</td><td class="n">100%</td><td class="n">100%</td></tr>
+<tr><td>10 computers</td><td class="n">76%</td><td class="n">100%</td><td class="n">100%</td><td class="n">76%</td><td class="n">100%</td><td class="n">100%</td><td class="n">84%</td><td class="n">100%</td><td class="n">100%</td></tr>
+<tr><td>20 computers</td><td class="n">96%</td><td class="n">100%</td><td class="n">100%</td><td class="n">96%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td></tr>
+<tr><td>All ordinary users</td><td class="n">43%</td><td class="n">80%</td><td class="n">92%</td><td class="n">44%</td><td class="n">82%</td><td class="n">92%</td><td class="n">48%</td><td class="n">93%</td><td class="n">99%</td></tr>
+<tr><td>Routine accounts (10 computers)</td><td class="n">67%</td><td class="n">100%</td><td class="n">100%</td><td class="n">20%</td><td class="n">87%</td><td class="n">87%</td><td class="n">27%</td><td class="n">87%</td><td class="n">93%</td></tr>
+</tbody></table></div>
+  <ul>
+    <li><b>The strictest limit misses many attacks.</b> No version catches any of the 3-computer attacks in the top 0.1%. This limit allows about 67 alerts for 115 attacks, so even a perfect model could catch only about 58%.</li>
+    <li><b>ROC-AUC hides important differences.</b> It measures how well a model ranks attacks above other user-days across all limits. The scores are 0.998 for v1 and v2, and 0.999 for v3, but results at small alert limits differ much more.</li>
+    <li><b>The results are likely optimistic.</b> The simulated attacks add new access, which many features measure directly. v3 was also chosen using this test period.</li>
+  </ul>
+  <p class="small">Accuracy is not used because a model could score highly by never flagging an attack. Real-world precision, F1 and false-positive rates need attack labels, which this data does not have.</p>
+
+  <h2 id="which-accounts-appear-in-the-alerts">Which accounts appear in the alerts?</h2>
+  <p>This comparison uses the <b>original data without simulated attacks</b>. Each version produces 68 alerts at the top 0.1% limit.</p>
+  <div class="tbl"><table><thead><tr><th>Measure</th><th class="n">v1</th><th class="n">v2</th><th class="n">v3</th></tr></thead><tbody>
+<tr><td>Alerts</td><td class="n">68</td><td class="n">68</td><td class="n">68</td></tr>
+<tr><td>Different users</td><td class="n">47</td><td class="n">63</td><td class="n">66</td></tr>
+<tr><td>Alerts from U4075</td><td class="n">8</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Most alerts from one user</td><td class="n">8</td><td class="n">2</td><td class="n">2</td></tr>
+<tr><td>Alerts from users with at least 3 alert days</td><td class="n">16</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Alerts from routine accounts</td><td class="n">11</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><td>Alerts with fewer than 2 new computers</td><td class="n">0</td><td class="n">19</td><td class="n">0</td></tr>
+</tbody></table></div>
+  <figure><a href="../anomaly_detection/alert_concentration.png"><img src="../anomaly_detection/alert_concentration.png" width="1725" height="460" loading="lazy" alt="Three bar charts showing up to eight users with the most alert days for each version. In v1, U4075 has eight. In v2 and v3, no user has more than two."></a><figcaption><b>Figure 14. Users with the most alerts.</b> v1 flags <span class="id">U4075</span> on eight days. In v2 and v3, no user has more than two alerts. Each chart shows only eight users, and other users may have the same number of alerts as the last ones shown.</figcaption></figure>
+  <p>v3 has no alerts from routine accounts, while v1 has 11. <b>This shows that v3's alerts are less focused on these accounts, not that v1's alerts are false.</b> By design, v3 also has no alerts with fewer than two new computers.</p>
+  <h2 id="why-v3-was-chosen">Why v3 was chosen</h2>
+  <div class="callout info">v3 catches more simulated attacks on ordinary users at every tested limit and has fewer alerts from the same accounts than v1. The trade-off is weaker detection on routine accounts, which may need a separate detector.</div>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="model.html"><small>← Previous</small>Anomaly model</a>
+<a class="next" rel="next" href="alerts.html"><small>Next →</small>Alerts in the original data</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

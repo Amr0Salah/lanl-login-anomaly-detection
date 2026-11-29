@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exploratory features | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: Thirteen features help describe each user">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html" aria-current="page"><span class="num">7</span>Exploratory features</a>
+<ol class="sub"><li><a href="#how-features-are-related">How features are related</a></li><li><a href="#feature-summary">Feature summary</a></li></ol></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="features">
+  <div class="eyebrow">7 · Exploratory features</div>
+  <h1>Thirteen features help describe each user</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>These features summarise how active users are, how many computers they use, when they log in and how often they access new computers. They were used to explore the data. <b>They are not the 12 features used by v3</b>, and no model was trained on this table.</p>
+  <h2 id="how-features-are-related">How features are related</h2>
+  <figure class="narrow"><a href="../features/f5_feature_corr.png"><img src="../features/f5_feature_corr.png" width="1035" height="862" loading="lazy" alt="Heatmap of Spearman correlations between 13 user features. Total logins and logins per active day are very strongly correlated."></a><figcaption><b>Figure 8. Correlations between exploratory features.</b> Values near 1 mean that two features tend to increase together. Values near −1 mean that one tends to fall as the other rises. Correlation does not show cause.</figcaption></figure>
+  <ul>
+    <li><b>Strongest correlations:</b> total logins and logins per active day (0.96), average and highest number of computers per day (0.89), and total computers and highest number per day (0.85).</li>
+    <li><b>Opposite pattern:</b> users with more of their logins on one computer tend to have a smaller share on hubs, which are computers with at least 100 users (about −0.7).</li>
+    <li><b>Overlapping features:</b> strongly correlated features provide similar information and should not be treated as separate evidence.</li>
+  </ul>
+  <h2 id="feature-summary">Feature summary</h2>
+  <details><summary>Summary of all 13 features</summary><div class="tbl tall" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Feature</th><th class="n">Mean</th><th class="n">Median</th><th class="n">90th percentile</th><th class="n">99th percentile</th><th class="n">Maximum</th></tr></thead><tbody>
+<tr><td>events</td><td class="n">6,757</td><td class="n">2,442</td><td class="n">10,761</td><td class="n">80,324</td><td class="n">2,676,710</td></tr>
+<tr><td>active_days</td><td class="n">20</td><td class="n">21</td><td class="n">28</td><td class="n">28</td><td class="n">29</td></tr>
+<tr><td>distinct_computers</td><td class="n">10.75</td><td class="n">9</td><td class="n">19</td><td class="n">40</td><td class="n">626</td></tr>
+<tr><td>events_per_day</td><td class="n">286.3</td><td class="n">112</td><td class="n">453.86</td><td class="n">3,145</td><td class="n">92,300</td></tr>
+<tr><td>computers_per_day</td><td class="n">4.05</td><td class="n">3.56</td><td class="n">7.45</td><td class="n">11.38</td><td class="n">124.71</td></tr>
+<tr><td>max_computers_one_day</td><td class="n">7.04</td><td class="n">7</td><td class="n">12</td><td class="n">19</td><td class="n">157</td></tr>
+<tr><td>top_computer_share</td><td class="n">0.69</td><td class="n">0.71</td><td class="n">0.98</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>night_share</td><td class="n">0.13</td><td class="n">0.12</td><td class="n">0.27</td><td class="n">0.61</td><td class="n">1</td></tr>
+<tr><td>weekend_share</td><td class="n">0.1</td><td class="n">0.08</td><td class="n">0.24</td><td class="n">0.46</td><td class="n">1</td></tr>
+<tr><td>hub_share</td><td class="n">0.26</td><td class="n">0.21</td><td class="n">0.5</td><td class="n">1</td><td class="n">1</td></tr>
+<tr><td>new_computers_after_wk1</td><td class="n">3.97</td><td class="n">3</td><td class="n">9</td><td class="n">22</td><td class="n">373</td></tr>
+<tr><td>single_event_computers</td><td class="n">0.87</td><td class="n">0</td><td class="n">2</td><td class="n">5</td><td class="n">192</td></tr>
+<tr><td>burstiness</td><td class="n">1.84</td><td class="n">1.75</td><td class="n">2.66</td><td class="n">3.79</td><td class="n">6.63</td></tr>
+</tbody></table></div>
+    <p class="small"><code>burstiness</code> is the highest number of computers used in one day divided by the daily average. <code>night_share</code> covers hours 23 and 0–5. Maximum <code>active_days</code> is 29 because the final second was counted as an extra day.</p></details>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="pairs.html"><small>← Previous</small>User-computer pairs</a>
+<a class="next" rel="next" href="screening.html"><small>Next →</small>First checks for unusual activity</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

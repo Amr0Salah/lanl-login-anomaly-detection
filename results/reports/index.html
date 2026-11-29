@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: Most access is predictable, but new access is common">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html" aria-current="page"><span class="num">1</span>Main findings</a>
+<ol class="sub"><li><a href="#key-findings">Key findings</a></li></ol></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+<header class="intro">
+  <div class="eyebrow">Security analytics · LANL login data</div>
+  <h1>LANL Login Anomaly Study</h1>
+  <p class="lede">What can 67 million logins show about unusual account activity? This report covers the data, four account investigations, the chosen anomaly detector and three additional experiments.</p>
+  <div class="callout"><b>This is a research prototype.</b> The data has no attack labels, so detection was tested with simulated attacks. No account is confirmed as malicious, and performance on real attacks is unknown.</div>
+</header>
+<section class="page" id="summary">
+  <div class="eyebrow">1 · Main findings</div>
+  <h2>Most access is predictable, but new access is common</h2>
+  <div class="stats">
+    <div class="stat"><b>67.1M</b><span>successful logins</span></div>
+    <div class="stat"><b>28 days</b><span>at one-second resolution</span></div>
+    <div class="stat"><b>9,924</b><span>user accounts</span></div>
+    <div class="stat"><b>14,822</b><span>computers</span></div>
+    <div class="stat"><b>106,693</b><span>user-computer pairs</span></div>
+  </div>
+  <h3 id="key-findings">Key findings</h3>
+  <ul>
+    <li><b>Users tend to rely on one computer.</b> The median user uses 9 computers, but 71% of their logins are to just one.</li>
+    <li><b>New access alone is not a strong warning sign.</b> After the first week, a median of about 2,150 new user-computer pairs appear each day.</li>
+    <li><b><span class="id">U8060</span> is the highest priority for review.</b> It reached 71 new computers on day 11 and 44 more on day 22. The cause is unknown.</li>
+    <li><b>v3 is the chosen model.</b> In the top 0.5% of user-days (about 34 alerts per day), it caught 93% of simulated attacks on ordinary users, compared with 80% for v1 and 82% for v2. It was weaker than v1 on routine accounts, which normally use many computers: 87%, compared with 100%.</li>
+    <li><b>Some simple methods were hard to beat.</b> The second detector did not consistently outperform simple rules. v1–v3 have not been compared with these rules.</li>
+  </ul>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="next" rel="next" href="data.html"><small>Next →</small>Data and method</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

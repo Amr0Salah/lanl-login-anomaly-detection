@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First checks for unusual activity | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: Different checks find different accounts">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html" aria-current="page"><span class="num">8</span>First checks for unusual activity</a>
+<ol class="sub"><li><a href="#what-the-checks-found">What the checks found</a></li><li><a href="#detailed-results">Detailed results</a></li></ol></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="screening">
+  <div class="eyebrow">8 · First checks for unusual activity</div>
+  <h1>Different checks find different accounts</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>These checks helped identify activity to review. They use the full data file and are <b>not tests of the models</b>. Appearing in one of these tables does not mean an account is malicious.</p>
+  <h2 id="what-the-checks-found">What the checks found</h2>
+  <ul>
+    <li><b>New computers in one day:</b> U8060 on day 11 has the most (71), followed by U5204 on days 16 and 15. U4075 appears most often in the table, so this check alone can repeatedly flag the same account.</li>
+    <li><b>Many computers in one hour:</b> U4075 and U4258 appear most often. They may be doing scheduled or administrative work, but this is not confirmed.</li>
+    <li><b>Compared with the user's average:</b> only U1444 on day 24 and U3748 on day 17 used at least 20 computers and were more than 4 standard deviations above their average. This method includes the unusual day in the average, so it can miss large changes.</li>
+    <li><b>Activity in quiet hours:</b> U3730 and U4096 have all their logins in the six quietest hours (1–5 and 23). This could be normal for a service or a different work schedule.</li>
+  </ul>
+  <h2 id="detailed-results">Detailed results</h2>
+  <div class="grid2">
+    <details><summary>Most new computers in one day (from day 7)</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Day</th><th class="n">New computers</th></tr></thead><tbody>
+<tr><td>U8060</td><td class="n">11</td><td class="n">71</td></tr>
+<tr><td>U5204</td><td class="n">16</td><td class="n">67</td></tr>
+<tr><td>U5204</td><td class="n">15</td><td class="n">57</td></tr>
+<tr><td>U4075</td><td class="n">21</td><td class="n">44</td></tr>
+<tr><td>U8060</td><td class="n">22</td><td class="n">44</td></tr>
+<tr><td>U4075</td><td class="n">16</td><td class="n">37</td></tr>
+<tr><td>U4075</td><td class="n">22</td><td class="n">32</td></tr>
+<tr><td>U4075</td><td class="n">25</td><td class="n">30</td></tr>
+<tr><td>U4075</td><td class="n">8</td><td class="n">30</td></tr>
+<tr><td>U1385</td><td class="n">17</td><td class="n">25</td></tr>
+<tr><td>U8824</td><td class="n">25</td><td class="n">24</td></tr>
+<tr><td>U4075</td><td class="n">17</td><td class="n">24</td></tr>
+<tr><td>U4075</td><td class="n">14</td><td class="n">23</td></tr>
+<tr><td>U4075</td><td class="n">23</td><td class="n">21</td></tr>
+<tr><td>U1444</td><td class="n">24</td><td class="n">21</td></tr>
+</tbody></table></div></details>
+    <details><summary>Most computers in one hour</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Day</th><th class="n">Hour</th><th class="n">Computers</th></tr></thead><tbody>
+<tr><td>U4075</td><td class="n">8</td><td class="n">15</td><td class="n">151</td></tr>
+<tr><td>U4075</td><td class="n">21</td><td class="n">15</td><td class="n">145</td></tr>
+<tr><td>U4075</td><td class="n">0</td><td class="n">15</td><td class="n">144</td></tr>
+<tr><td>U12</td><td class="n">1</td><td class="n">10</td><td class="n">142</td></tr>
+<tr><td>U4258</td><td class="n">25</td><td class="n">8</td><td class="n">141</td></tr>
+<tr><td>U4075</td><td class="n">1</td><td class="n">15</td><td class="n">141</td></tr>
+<tr><td>U4258</td><td class="n">10</td><td class="n">13</td><td class="n">140</td></tr>
+<tr><td>U4075</td><td class="n">9</td><td class="n">15</td><td class="n">140</td></tr>
+<tr><td>U4258</td><td class="n">27</td><td class="n">6</td><td class="n">140</td></tr>
+<tr><td>U4075</td><td class="n">10</td><td class="n">15</td><td class="n">139</td></tr>
+<tr><td>U4075</td><td class="n">22</td><td class="n">15</td><td class="n">139</td></tr>
+<tr><td>U4075</td><td class="n">14</td><td class="n">15</td><td class="n">139</td></tr>
+<tr><td>U4258</td><td class="n">24</td><td class="n">9</td><td class="n">138</td></tr>
+<tr><td>U4258</td><td class="n">17</td><td class="n">14</td><td class="n">137</td></tr>
+<tr><td>U4258</td><td class="n">9</td><td class="n">6</td><td class="n">134</td></tr>
+</tbody></table></div></details>
+    <details><summary>Largest increases over a user's average</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Day</th><th class="n">Computers that day</th><th class="n">User&#x27;s average</th><th class="n">Standard deviations above average</th></tr></thead><tbody>
+<tr><td>U1444</td><td class="n">24</td><td class="n">25</td><td class="n">4.6</td><td class="n">4.4</td></tr>
+<tr><td>U3748</td><td class="n">17</td><td class="n">28</td><td class="n">5.9</td><td class="n">4.2</td></tr>
+</tbody></table></div></details>
+    <details><summary>Highest share of logins in quiet hours</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Share in quiet hours</th><th class="n">Logins</th></tr></thead><tbody>
+<tr><td>U3730</td><td class="n">1</td><td class="n">343</td></tr>
+<tr><td>U4096</td><td class="n">1</td><td class="n">246</td></tr>
+<tr><td>U4081</td><td class="n">0.882</td><td class="n">297</td></tr>
+<tr><td>U907</td><td class="n">0.776</td><td class="n">415</td></tr>
+<tr><td>U8439</td><td class="n">0.762</td><td class="n">752</td></tr>
+<tr><td>U8436</td><td class="n">0.762</td><td class="n">428</td></tr>
+<tr><td>U2459</td><td class="n">0.762</td><td class="n">860</td></tr>
+<tr><td>U8986</td><td class="n">0.754</td><td class="n">720</td></tr>
+<tr><td>U8428</td><td class="n">0.75</td><td class="n">292</td></tr>
+<tr><td>U9579</td><td class="n">0.73</td><td class="n">723</td></tr>
+</tbody></table></div><p class="small">Includes users with at least 200 logins.</p></details>
+  </div>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="features.html"><small>← Previous</small>Exploratory features</a>
+<a class="next" rel="next" href="investigations.html"><small>Next →</small>Account investigations</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

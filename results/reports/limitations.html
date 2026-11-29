@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limitations | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: What these results do not show">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html" aria-current="page"><span class="num">14</span>Limitations</a>
+<ol class="sub"><li><a href="#testing">Testing</a></li><li><a href="#models">Models</a></li><li><a href="#data-and-live-use">Data and live use</a></li></ol></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="limits">
+  <div class="eyebrow">14 · Limitations</div>
+  <h1>What these results do not show</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <h2 id="testing">Testing</h2>
+  <ul>
+    <li><b>Performance on real attacks is unknown.</b> There are no attack labels, and the simulations are simplified. Some features directly measure the activity added by the simulations.</li>
+    <li><b>The chosen versions have not been tested on untouched data.</b> v3 was chosen using its test period. The second detector was changed after its test results were seen.</li>
+    <li><b>Some comparisons are missing.</b> v1–v3 were not compared with simple rules, and other anomaly detection algorithms were not tested.</li>
+    <li><b>Some test groups are small.</b> There are 25 attacks for each ordinary-user size and 15 on routine accounts. The results come from single runs without confidence intervals.</li>
+  </ul>
+  <h2 id="models">Models</h2>
+  <ul>
+    <li><b>Attacks may already be in the training data.</b> This can make similar activity look more normal, especially if attacks are common or similar. Analyst triage could help remove confirmed attacks, but missed attacks could remain.</li>
+    <li><b><a href="model.html#new-foreign"><code>new_foreign</code></a> is unreliable.</b> Its effect on v3's results has not been measured.</li>
+    <li><b>v3 has blind spots.</b> It gives low priority to attacks that reach fewer than two new computers and is weaker than v1 on routine accounts.</li>
+  </ul>
+  <h2 id="data-and-live-use">Data and live use</h2>
+  <ul>
+    <li><b>The data is limited.</b> It covers one network for 28 days, with only successful logins and some servers removed. "New" means new in this file, and calendar dates and clock times are assumed.</li>
+    <li><b>This is not a live system.</b> v3 processes complete days from past data, and its alert limit uses scores from the whole test period. The trained v3 model is not saved.</li>
+  </ul>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="experiments.html"><small>← Previous</small>Additional experiments</a>
+<a class="next" rel="next" href="conclusion.html"><small>Next →</small>Conclusion and next steps</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

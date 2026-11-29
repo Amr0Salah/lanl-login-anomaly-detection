@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computers | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: 0.6% of computers receive 24.5% of logins">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html" aria-current="page"><span class="num">5</span>Computers</a>
+<ol class="sub"><li><a href="#computer-groups">Computer groups</a></li><li><a href="#computer-charts">Computer charts</a></li><li><a href="#top-computers">Top computers</a></li></ol></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="computers">
+  <div class="eyebrow">5 · Computers</div>
+  <h1>0.6% of computers receive 24.5% of logins</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>The median computer has one user. At the other extreme, <span class="id">C200</span> has 5,188. Computers with at least 100 users are called <b>hubs</b> here. They may be servers, but the data does not confirm computer types.</p>
+  <h2 id="computer-groups">Computer groups</h2>
+  <div class="tbl"><table><thead><tr><th>Users per computer</th><th class="n">Computers</th><th class="n">Logins</th><th class="n">% of computers</th><th class="n">% of logins</th></tr></thead><tbody>
+<tr><td>1</td><td class="n">9,419</td><td class="n">27,948,382</td><td class="n">63.5</td><td class="n">41.7</td></tr>
+<tr><td>2–9</td><td class="n">4,900</td><td class="n">14,978,082</td><td class="n">33.1</td><td class="n">22.3</td></tr>
+<tr><td>10–99</td><td class="n">409</td><td class="n">7,726,763</td><td class="n">2.8</td><td class="n">11.5</td></tr>
+<tr><td>100 or more (hubs)</td><td class="n">94</td><td class="n">16,401,613</td><td class="n">0.6</td><td class="n">24.5</td></tr>
+</tbody></table></div>
+  <h2 id="computer-charts">Computer charts</h2>
+  <figure><a href="../features/f3_computer.png"><img src="../features/f3_computer.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per computer, users per computer, computer groups by share of logins and computers, and new computers per day."></a><figcaption><b>Figure 5. Computer activity.</b> Computers with one user make up 63.5% of computers and receive 41.7% of logins. Hubs make up only 0.6% of computers but receive 24.5% of logins. The chart's "personal" and "server" labels are assumptions based on the number of users.</figcaption></figure>
+  <h2 id="top-computers">Top computers</h2>
+  <details><summary>Top 10 computers by number of users</summary><div class="tbl"><table><thead><tr><th>Computer</th><th class="n">Logins</th><th class="n">Users</th></tr></thead><tbody>
+<tr><td>C200</td><td class="n">1,376,372</td><td class="n">5,188</td></tr>
+<tr><td>C151</td><td class="n">1,441,769</td><td class="n">5,115</td></tr>
+<tr><td>C134</td><td class="n">356,871</td><td class="n">4,644</td></tr>
+<tr><td>C135</td><td class="n">163,121</td><td class="n">3,925</td></tr>
+<tr><td>C205</td><td class="n">110,176</td><td class="n">3,042</td></tr>
+<tr><td>C82</td><td class="n">204,747</td><td class="n">2,393</td></tr>
+<tr><td>C144</td><td class="n">210,163</td><td class="n">2,327</td></tr>
+<tr><td>C310</td><td class="n">202,101</td><td class="n">1,957</td></tr>
+<tr><td>C83</td><td class="n">192,229</td><td class="n">1,937</td></tr>
+<tr><td>C146</td><td class="n">202,493</td><td class="n">1,899</td></tr>
+</tbody></table></div></details>
+  <p>The median computer receives 1,078 logins, while <span class="id">C148</span> receives the most: 2,377,727. The Gini coefficient for logins per computer is 0.83. On day 0, 10,000 computers appear. From day 7 onwards, a median of about 137 new ones appear each day.</p>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="users.html"><small>← Previous</small>Users</a>
+<a class="next" rel="next" href="pairs.html"><small>Next →</small>User-computer pairs</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

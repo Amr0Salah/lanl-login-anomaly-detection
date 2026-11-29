@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account investigations | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: Four accounts with unusually broad access">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html" aria-current="page"><span class="num">9</span>Account investigations</a>
+<ol class="sub"><li><a href="#how-to-read-the-charts">How to read the charts</a></li><li><a href="#u8060">U8060</a></li><li><a href="#u5204">U5204</a></li><li><a href="#u4258">U4258</a></li><li><a href="#u4075">U4075</a></li></ol></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
+<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="cases">
+  <div class="eyebrow">9 · Account investigations</div>
+  <h1>Four accounts with unusually broad access</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>Login records show <b>what happened, but not why</b>. The explanations below are possibilities that need to be checked against account, asset and change records.</p>
+  <h2 id="how-to-read-the-charts">How to read the charts</h2>
+  <div class="callout info">The left chart shows all computers used each day in blue and new computers in red. The middle chart shows logins by hour. In the right chart, each point is a login. Its height only identifies the computer, so <b>higher does not mean more important or more unusual</b>. Days with no activity are missing from the left chart. The dashed line should mark the end of days 0–6, but <b>for U8060 and U4258 it is one day too late</b>.</div>
+
+  <article class="case">
+    <h2 id="u8060">U8060 <span class="tag">Highest review priority</span></h2>
+    <p>On <b>day 11</b>, U8060 reached 71 new computers in 189 minutes and did not use 70 of them again in the data. On <b>day 22</b>, it reached 44 more, with a median of 104.5 logins each that day. It used two of them again later.</p>
+    <p>Of the 44 new computers on day 22, 40 had not been used by a <a href="model.html#definitions">routine account</a> on an earlier day. Routine accounts normally use many computers. This does not show who manages them. Day 22 ranks 12th among v3's 68 alerts. Day 11 has the highest score across days 7–27, but <b>it is in the training period and is not an independent test result</b>.</p>
+    <figure><a href="../investigations/deepdive_U8060.png"><img src="../investigations/deepdive_U8060.png" width="1760" height="440" loading="lazy" alt="Three charts for U8060 showing two large increases in computers used, on days 11 and 22, most logins during hours 13 to 15, and access to many computers on those two days."></a><figcaption><b>Figure 9. U8060 activity.</b> The two increases are clear in the left and right charts. U8060's most-used computer is C137, but this is where it logged in <b>to</b>. The data does not show where the logins came from.</figcaption></figure>
+    <p><b>What to check:</b> the account owner, approved work, where the logins came from and other security logs for both days.</p>
+  </article>
+
+  <article class="case">
+    <h2 id="u5204">U5204 <span class="tag">Check with the owner</span></h2>
+    <p>U5204 reached <b>124 new computers</b> across days 15 and 16. U4258 had used 75 of them on day 1, and the two accounts share 116 computers in total. These figures include hubs. This could be IT work, but shared computers do not prove a connection between the accounts. Day 15 has the second-highest v3 score across days 7–27, but <b>it is in the training period</b>.</p>
+    <figure><a href="../investigations/deepdive_U5204.png"><img src="../investigations/deepdive_U5204.png" width="1760" height="440" loading="lazy" alt="Three charts for U5204 showing a large increase in computers used on days 15 and 16, activity throughout the day with a peak at hour 16, and access to many computers on those two days."></a><figcaption><b>Figure 10. U5204 activity.</b> U5204 regularly uses a small group of computers. Its broad access is mostly limited to days 15 and 16. It did not use 64 of the 67 new computers from day 16 again.</figcaption></figure>
+  </article>
+
+  <article class="case">
+    <h2 id="u4258">U4258 <span class="tag">Possible administrator</span></h2>
+    <p>U4258 used <b>115–157 computers on each of 14 days</b>. Many logins happen at similar times on different days, such as around 06:27:42 and 08:01:13 from the start of each day. Of its 15 new computers on day 24, 13 were new to the network. It used 14 of the 15 again later. This could be administrator activity.</p>
+    <figure><a href="../investigations/deepdive_U4258.png"><img src="../investigations/deepdive_U4258.png" width="1760" height="440" loading="lazy" alt="Three charts for U4258 showing repeated days with more than 100 computers, peaks in logins at hours 6, 8 and 16, and regular access to many computers."></a><figcaption><b>Figure 11. U4258 activity.</b> U4258 often uses many computers. Most are no longer new after the first few days, so broad access is part of its usual activity.</figcaption></figure>
+  </article>
+
+  <article class="case">
+    <h2 id="u4075">U4075 <span class="tag">Possible scheduled job</span></h2>
+    <p>U4075 used 626 computers and was active on all 28 days. <b>93.8% of its logins are at hour 15</b>. Many are only 1–2 seconds apart, and some happen at similar times on different days. It has the first recorded login to 120 computers. These patterns could come from software deployment or an inventory process.</p>
+    <figure><a href="../investigations/deepdive_U4075.png"><img src="../investigations/deepdive_U4075.png" width="1760" height="440" loading="lazy" alt="Three charts for U4075 showing more than 100 computers on most days, almost all logins at hour 15, and similar access patterns each day."></a><figcaption><b>Figure 12. U4075 activity.</b> U4075 repeatedly uses many computers and also reaches some new ones. Regular activity can still be misused, so its purpose needs to be confirmed.</figcaption></figure>
+  </article>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="screening.html"><small>← Previous</small>First checks for unusual activity</a>
+<a class="next" rel="next" href="model.html"><small>Next →</small>Anomaly model</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>
