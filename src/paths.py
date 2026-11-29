@@ -26,4 +26,5 @@ INVESTIGATIONS_DIR = RESULTS_DIR / "investigations"       # deepdive_users.py
 ANOMALY_DIR = RESULTS_DIR / "anomaly_detection"           # ml_anomaly.py (v1–v3)
 EXPERIMENTS_DIR = RESULTS_DIR / "additional_experiments"  # train_ueba.py
 EVALUATION_DIR = RESULTS_DIR / "evaluation"               # evaluate_detectors.py
+ALERTS_DIR = RESULTS_DIR / "alerts"                       # score_days.py
 REPORTS_DIR = RESULTS_DIR / "reports"                     # build_report.py
