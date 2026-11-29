@@ -1,0 +1,101 @@
+{
+ "note": "Validation data only (days 28-41). These methods were not part of the final test and need an independent test before use.",
+ "v3 only": {
+  "real_alerts_per_day": 35.785714285714285,
+  "recall": {
+   "one new computer": 0.036,
+   "slow": 0.092,
+   "familiar computers at night": 0.004,
+   "average of all nine": 0.6174074074074074
+  }
+ },
+ "v3 plus extra alerts": {
+  "night change, +0.1%": {
+   "real_alerts_per_day": 42.92857142857143,
+   "recall": {
+    "one new computer": 0.036,
+    "slow": 0.1,
+    "familiar computers at night": 0.008,
+    "average of all nine": 0.6187407407407407
+   }
+  },
+  "night change, +0.25%": {
+   "real_alerts_per_day": 53.642857142857146,
+   "recall": {
+    "one new computer": 0.038,
+    "slow": 0.106,
+    "familiar computers at night": 0.028,
+    "average of all nine": 0.6218518518518518
+   }
+  },
+  "night change, +0.5%": {
+   "real_alerts_per_day": 71.5,
+   "recall": {
+    "one new computer": 0.038,
+    "slow": 0.11,
+    "familiar computers at night": 0.486,
+    "average of all nine": 0.6731851851851851
+   }
+  },
+  "low affinity, +0.1%": {
+   "real_alerts_per_day": 42.92857142857143,
+   "recall": {
+    "one new computer": 0.036,
+    "slow": 0.092,
+    "familiar computers at night": 0.004,
+    "average of all nine": 0.6174074074074074
+   }
+  },
+  "low affinity, +0.25%": {
+   "real_alerts_per_day": 53.642857142857146,
+   "recall": {
+    "one new computer": 0.038,
+    "slow": 0.098,
+    "familiar computers at night": 0.006,
+    "average of all nine": 0.6185185185185185
+   }
+  },
+  "low affinity, +0.5%": {
+   "real_alerts_per_day": 71.5,
+   "recall": {
+    "one new computer": 0.064,
+    "slow": 0.236,
+    "familiar computers at night": 0.006,
+    "average of all nine": 0.6367407407407408
+   }
+  },
+  "forest, +0.1%": {
+   "real_alerts_per_day": 42.92857142857143,
+   "recall": {
+    "one new computer": 0.062,
+    "slow": 0.114,
+    "familiar computers at night": 0.018,
+    "average of all nine": 0.6242962962962962
+   }
+  },
+  "forest, +0.25%": {
+   "real_alerts_per_day": 53.642857142857146,
+   "recall": {
+    "one new computer": 0.196,
+    "slow": 0.282,
+    "familiar computers at night": 0.034,
+    "average of all nine": 0.6596296296296296
+   }
+  },
+  "forest, +0.5%": {
+   "real_alerts_per_day": 71.5,
+   "recall": {
+    "one new computer": 0.356,
+    "slow": 0.462,
+    "familiar computers at night": 0.054,
+    "average of all nine": 0.6996296296296296
+   }
+  }
+ },
+ "share_of_real_days_with_fewer_than_two_new_computers": 0.9690551629701446,
+ "share_of_attacked_days_with_fewer_than_two_new_computers": {
+  "one new computer": 0.886,
+  "slow": 0.8892921960072595,
+  "familiar computers at night": 0.966
+ }
+}
