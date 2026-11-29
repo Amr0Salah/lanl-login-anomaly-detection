@@ -39,7 +39,7 @@
 ## Time-of-day profile
 - Top hours: 14h:5800, 13h:4562, 15h:4276, 11h:1568, 9h:1544
 - Share of events in quiet hours (23–05): 8.9%
-- Most common second-of-day values (repeat across days ⇒ scheduled job): 14:00:50 ×14, 15:01:56 ×13, 15:17:55 ×13, 15:15:58 ×12, 15:16:06 ×12
+- Most common second-of-day values (repeated times could come from a scheduled job): 14:00:50 ×14, 15:01:56 ×13, 15:17:55 ×13, 15:15:58 ×12, 15:16:06 ×12
 - Most common gaps between events (s): 1s ×6230, 2s ×1434, 3s ×546, 4s ×372, 5s ×287
 
 ## Burst anatomy — day 11 (71 never-before-seen computers)
@@ -94,7 +94,7 @@
 …31 more rows
 
 ## Peer accounts (overlap on non-hub computers)
-Accounts that share many of the same machines may be the same team/tool (e.g. another admin account).
+Accounts that share many of the same machines could be related, but this does not confirm it.
 
 | user   |   shared_computers |   their_total_computers |
 |:-------|-------------------:|------------------------:|

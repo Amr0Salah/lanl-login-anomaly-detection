@@ -3,7 +3,7 @@
 ## Profile
 - Events: 5,641; distinct computers: 161; active days: 28 of 28
 - First seen t=26080 (day 0), last seen t=2417894 (day 27)
-- Computers by type: small group (2-9 users): 112, shared (10-99 users): 26, single-user: 13, hub/server (>=100 users): 10
+- Computers by type: small group (2-9 users): 112, shared (10-99 users): 26, single-user: 13, hub (>=100 users): 10
 - Events per computer: median 2, max 2,326 (C5954); computers touched only once: 68
 - Computers where U5204 is NOT the main user: 145 of 161 (90%); distinct 'owners' of those machines: 81
 
@@ -43,7 +43,7 @@
 ## Time-of-day profile
 - Top hours: 16h:562, 15h:502, 14h:435, 9h:406, 7h:387
 - Share of events in quiet hours (23–05): 16.3%
-- Most common second-of-day values (repeat across days ⇒ scheduled job): 01:01:02 ×12, 16:21:44 ×12, 16:19:56 ×11, 16:21:43 ×11, 01:01:01 ×10
+- Most common second-of-day values (repeated times could come from a scheduled job): 01:01:02 ×12, 16:21:44 ×12, 16:19:56 ×11, 16:21:43 ×11, 01:01:01 ×10
 - Most common gaps between events (s): 1s ×2171, 2s ×162, 3s ×67, 4s ×66, 7s ×36
 
 ## Burst anatomy — day 16 (67 never-before-seen computers)
@@ -98,7 +98,7 @@
 …27 more rows
 
 ## Peer accounts (overlap on non-hub computers)
-Accounts that share many of the same machines may be the same team/tool (e.g. another admin account).
+Accounts that share many of the same machines could be related, but this does not confirm it.
 
 | user   |   shared_computers |   their_total_computers |
 |:-------|-------------------:|------------------------:|

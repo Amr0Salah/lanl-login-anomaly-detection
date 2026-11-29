@@ -3,7 +3,7 @@
 ## Profile
 - Events: 16,377; distinct computers: 182; active days: 27 of 28
 - First seen t=21935 (day 0), last seen t=2357379 (day 27)
-- Computers by type: small group (2-9 users): 120, shared (10-99 users): 37, single-user: 13, hub/server (>=100 users): 12
+- Computers by type: small group (2-9 users): 120, shared (10-99 users): 37, single-user: 13, hub (>=100 users): 12
 - Events per computer: median 45, max 4,044 (C4913); computers touched only once: 2
 - Computers where U4258 is NOT the main user: 124 of 182 (68%); distinct 'owners' of those machines: 91
 
@@ -42,35 +42,35 @@
 ## Time-of-day profile
 - Top hours: 8h:2245, 6h:2143, 9h:1757, 16h:1720, 4h:1051
 - Share of events in quiet hours (23–05): 11.4%
-- Most common second-of-day values (repeat across days ⇒ scheduled job): 06:27:42 ×105, 06:27:43 ×71, 06:27:41 ×66, 08:01:13 ×66, 08:01:14 ×61
+- Most common second-of-day values (repeated times could come from a scheduled job): 06:27:42 ×105, 06:27:43 ×71, 06:27:41 ×66, 08:01:13 ×66, 08:01:14 ×61
 - Most common gaps between events (s): 1s ×3513, 2s ×619, 3s ×190, 4s ×168, 6s ×119
 
 ## Burst anatomy — day 24 (15 never-before-seen computers)
 - New computers reached between 9h and 15h (355 min span); median gap between new hosts: 94s
-- Type of newly reached hosts: small group (2-9 users): 8, single-user: 6, hub/server (>=100 users): 1
+- Type of newly reached hosts: small group (2-9 users): 8, single-user: 6, hub (>=100 users): 1
 - Hosts that were themselves brand-new to the whole network that day: 13
 - Hosts never touched again by U4258 after the burst: 1
 
-| computer   |       t | hh:mm   | type                     |   users_on_host | main_user   | host_new_to_network   |   U4258_events_on_it_later |
-|:-----------|--------:|:--------|:-------------------------|----------------:|:------------|:----------------------|---------------------------:|
-| C14560     | 2106371 | 09:06   | small group (2-9 users)  |               3 | U5434       | False                 |                          5 |
-| C1799      | 2107424 | 09:23   | hub/server (>=100 users) |             136 | U1625       | False                 |                          0 |
-| C14697     | 2124683 | 14:11   | single-user              |               1 | U4258       | True                  |                          7 |
-| C14698     | 2124725 | 14:12   | small group (2-9 users)  |               4 | U8930       | True                  |                          8 |
-| C14699     | 2124755 | 14:12   | small group (2-9 users)  |               2 | U4258       | True                  |                          6 |
-| C14700     | 2124881 | 14:14   | small group (2-9 users)  |               2 | U6420       | True                  |                          6 |
-| C14702     | 2125218 | 14:20   | single-user              |               1 | U4258       | True                  |                          5 |
-| C14703     | 2125234 | 14:20   | single-user              |               1 | U4258       | True                  |                          5 |
-| C14704     | 2125296 | 14:21   | single-user              |               1 | U4258       | True                  |                          7 |
-| C14705     | 2125592 | 14:26   | small group (2-9 users)  |               2 | U4258       | True                  |                          9 |
-| C14706     | 2125623 | 14:27   | small group (2-9 users)  |               2 | U5308       | True                  |                         19 |
-| C14715     | 2126656 | 14:44   | single-user              |               1 | U4258       | True                  |                          8 |
-| C14717     | 2126704 | 14:45   | small group (2-9 users)  |               2 | U6086       | True                  |                         10 |
-| C14718     | 2126755 | 14:45   | single-user              |               1 | U4258       | True                  |                          9 |
-| C14725     | 2127659 | 15:00   | small group (2-9 users)  |               2 | U4490       | True                  |                          7 |
+| computer   |       t | hh:mm   | type                    |   users_on_host | main_user   | host_new_to_network   |   U4258_events_on_it_later |
+|:-----------|--------:|:--------|:------------------------|----------------:|:------------|:----------------------|---------------------------:|
+| C14560     | 2106371 | 09:06   | small group (2-9 users) |               3 | U5434       | False                 |                          5 |
+| C1799      | 2107424 | 09:23   | hub (>=100 users)       |             136 | U1625       | False                 |                          0 |
+| C14697     | 2124683 | 14:11   | single-user             |               1 | U4258       | True                  |                          7 |
+| C14698     | 2124725 | 14:12   | small group (2-9 users) |               4 | U8930       | True                  |                          8 |
+| C14699     | 2124755 | 14:12   | small group (2-9 users) |               2 | U4258       | True                  |                          6 |
+| C14700     | 2124881 | 14:14   | small group (2-9 users) |               2 | U6420       | True                  |                          6 |
+| C14702     | 2125218 | 14:20   | single-user             |               1 | U4258       | True                  |                          5 |
+| C14703     | 2125234 | 14:20   | single-user             |               1 | U4258       | True                  |                          5 |
+| C14704     | 2125296 | 14:21   | single-user             |               1 | U4258       | True                  |                          7 |
+| C14705     | 2125592 | 14:26   | small group (2-9 users) |               2 | U4258       | True                  |                          9 |
+| C14706     | 2125623 | 14:27   | small group (2-9 users) |               2 | U5308       | True                  |                         19 |
+| C14715     | 2126656 | 14:44   | single-user             |               1 | U4258       | True                  |                          8 |
+| C14717     | 2126704 | 14:45   | small group (2-9 users) |               2 | U6086       | True                  |                         10 |
+| C14718     | 2126755 | 14:45   | single-user             |               1 | U4258       | True                  |                          9 |
+| C14725     | 2127659 | 15:00   | small group (2-9 users) |               2 | U4490       | True                  |                          7 |
 
 ## Peer accounts (overlap on non-hub computers)
-Accounts that share many of the same machines may be the same team/tool (e.g. another admin account).
+Accounts that share many of the same machines could be related, but this does not confirm it.
 
 | user   |   shared_computers |   their_total_computers |
 |:-------|-------------------:|------------------------:|
