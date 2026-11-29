@@ -66,3 +66,42 @@ A review on 29 November found the following problems. **The saved figures have n
 - The new-pairs chart in `f4_pairs.png` leaves out day 27.
 - The last bar in the logins-per-second chart in `f1_time.png` combines two values.
 - Some results count the final second as a separate "day 28".
+
+## 3. Comparing v1, v2 and v3
+
+**21 November 2026**
+
+**Goal:** rank unusual user-days for review without using attack labels.
+
+This section is based on the saved script and results. They compare the three versions, but **there is no record of every test or change made during development**.
+
+**How the versions changed**
+
+| Version | What changed | Result at the top 0.1% on the original data |
+|---|---|---|
+| **v1 global** | Mainly used access counts that were not adjusted for each user's history | 11 of 68 alerts were from routine accounts, including 8 from U4075 |
+| **v2 personal** | Compared access with each user's own history | No routine-account alerts, but 19 alerts had fewer than two new computers |
+| **v3 tuned** | Added `dev_new_unmanaged` and put days with fewer than two new computers below all other days | No routine-account alerts. All 68 alerts had at least two new computers, as required by the rule. |
+
+Routine accounts normally use many computers. Their alerts cannot be called false, because the data has no labels.
+
+**How the models were tested**
+
+The data has no attack labels, so 115 simulated lateral-movement attacks were added to days 18–27. All three versions were compared on these days.
+
+**Why v3 was chosen**
+
+At the top 0.5%, v3 caught **93%** of simulated attacks on ordinary users, compared with 80% for v1 and 82% for v2. The trade-off was weaker detection on routine accounts: v2 and v3 caught **87%**, and v1 caught **100%**.
+
+v3 was chosen using the test period, and the simulated attacks add activity that the features measure directly. **Its results are likely optimistic, and performance on real attacks is unknown.**
+
+**Problem found later: `new_foreign`**
+
+While preparing the documentation on 29 November, a possible problem was found in `new_foreign`. A check of new non-hub pairs confirmed that training and testing work differently:
+
+| Period | Counted as foreign | No known owner |
+|---|---:|---:|
+| Training, days 7–17 | 74.9% | 0.0% |
+| Testing, days 18–27 | **100.0%** | **31.4%** |
+
+Computer owners are estimated using days 0–17, which include the training period but not the test period. In the test period, the feature counts every new non-hub computer as foreign, even when its owner is unknown. **This has not been fixed, and its effect on the results has not been measured.** The current results include the problem, and any fix will be a separate change.
