@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extra checks | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: The owner feature helps, and extra alerts could find more attacks">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="assets/report.css">
+<script src="assets/report.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="brand"><a href="index.html">LANL Login Anomaly Study</a></div>
+  <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Contents</button>
+  <nav class="menu" id="menu" aria-label="Report sections">
+<p class="menu-group">Overview</p>
+<ol>
+<li><a href="index.html"><span class="num">1</span>Main findings</a></li>
+<li><a href="data.html"><span class="num">2</span>Data and method</a></li>
+</ol>
+<p class="menu-group">Data analysis</p>
+<ol>
+<li><a href="time.html"><span class="num">3</span>Activity over time</a></li>
+<li><a href="users.html"><span class="num">4</span>Users</a></li>
+<li><a href="computers.html"><span class="num">5</span>Computers</a></li>
+<li><a href="pairs.html"><span class="num">6</span>User-computer pairs</a></li>
+<li><a href="features.html"><span class="num">7</span>Exploratory features</a></li>
+</ol>
+<p class="menu-group">Investigations</p>
+<ol>
+<li><a href="screening.html"><span class="num">8</span>First checks for unusual activity</a></li>
+<li><a href="investigations.html"><span class="num">9</span>Account investigations</a></li>
+</ol>
+<p class="menu-group">Detection</p>
+<ol>
+<li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
+<li><a href="results.html"><span class="num">11</span>Detection results</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html" aria-current="page"><span class="num">13</span>Extra checks</a>
+<ol class="sub"><li><a href="#which-features-help-v3">Which features help v3?</a></li><li><a href="#do-other-settings-change-the-result">Do other settings change the result?</a></li><li><a href="#would-a-separate-detector-help-routine-accounts">Would a separate detector help routine accounts?</a></li><li><a href="#can-extra-alerts-find-quiet-attacks">Can extra alerts find quiet attacks?</a></li><li><a href="#can-the-gru-s-surprise-score-help">Can the GRU&#x27;s surprise score help?</a></li></ol></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
+</ol>
+<p class="menu-group">Conclusions</p>
+<ol>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
+</ol>
+  </nav>
+</aside>
+
+<main id="content" tabindex="-1">
+
+<section class="page" id="checks">
+  <div class="eyebrow">13 · Extra checks</div>
+  <h1>The owner feature helps, and extra alerts could find more attacks</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>These checks use <b>validation days 28–41 only</b>. They help explain v3 and suggest possible improvements, but <b>they did not change the saved settings or the final test</b>. Any new version would need an independent test from day 70 onwards.</p>
+  <h2 id="which-features-help-v3">Which features help v3?</h2>
+  <p>Each feature group was removed in turn, and v3 was trained again each time.</p>
+  <div class="tbl"><table><thead><tr><th>Removed from v3</th><th class="n">Average caught</th><th class="n">Change (percentage points)</th></tr></thead><tbody>
+<tr><td>Nothing (saved v3)</td><td class="n">61.7%</td><td class="n">0.0</td></tr>
+<tr><td>Likely owner</td><td class="n">56.9%</td><td class="n">−4.8</td></tr>
+<tr><td>New computers with 1-2 logins</td><td class="n">59.2%</td><td class="n">−2.5</td></tr>
+<tr><td>Activity</td><td class="n">61.1%</td><td class="n">−0.7</td></tr>
+<tr><td>No earlier routine access</td><td class="n">61.7%</td><td class="n">−0.1</td></tr>
+<tr><td>New computers</td><td class="n">61.8%</td><td class="n">0.0</td></tr>
+<tr><td>Computers used</td><td class="n">63.1%</td><td class="n">+1.3</td></tr>
+<tr><td>New to the network</td><td class="n">64.0%</td><td class="n">+2.3</td></tr>
+</tbody></table></div>
+  <p><b>Likely owner</b> is the most useful group. Removing some other groups would have increased recall. The saved settings were not changed, because doing this after seeing the results would break the plan.</p>
+  <h2 id="do-other-settings-change-the-result">Do other settings change the result?</h2>
+  <div class="grid2">
+    <div><p><b>Evidence needed for a likely owner</b></p><div class="tbl"><table><thead><tr><th>Evidence needed to identify a likely owner</th><th class="n">Average caught by v3</th></tr></thead><tbody>
+<tr><td>At least 10 logins, over 50%</td><td class="n">61.7%</td></tr>
+<tr><td>At least 5 logins, over 50%</td><td class="n">61.8%</td></tr>
+<tr><td>At least 20 logins, over 50%</td><td class="n">61.8%</td></tr>
+<tr><td>At least 10 logins, over 80%</td><td class="n">62.4%</td></tr>
+</tbody></table></div></div>
+    <div><p><b>Minimum number of new computers</b></p><div class="tbl"><table><thead><tr><th class="n">Minimum new computers</th><th class="n">Average caught by v3</th></tr></thead><tbody>
+<tr><td class="n">0</td><td class="n">59.4%</td></tr>
+<tr><td class="n">1</td><td class="n">60.1%</td></tr>
+<tr><td class="n">2</td><td class="n">61.7%</td></tr>
+<tr><td class="n">3</td><td class="n">63.5%</td></tr>
+</tbody></table></div></div>
+  </div>
+  <p>Changing the amount of evidence needed for a likely owner has little effect. Requiring <b>three</b> new computers would have done better on this mix of attacks, but it would also give low priority to more attacks using one or two. Three was not one of the planned options, so it was not used.</p>
+  <p>Each forest was also trained with five random seeds. This table shows the range of average recall:</p>
+  <div class="tbl"><table><thead><tr><th>Detector</th><th class="n">Lowest</th><th class="n">Highest</th></tr></thead><tbody>
+<tr><td>v1</td><td class="n">57.7%</td><td class="n">58.9%</td></tr>
+<tr><td>v2</td><td class="n">58.0%</td><td class="n">59.3%</td></tr>
+<tr><td>v3</td><td class="n">61.5%</td><td class="n">62.7%</td></tr>
+<tr><td>UEBA</td><td class="n">52.4%</td><td class="n">57.6%</td></tr>
+</tbody></table></div>
+  <p>Rule 2's validation result (62.2%) is within v3's range, so they are about equal on validation data.</p>
+  <h2 id="would-a-separate-detector-help-routine-accounts">Would a separate detector help routine accounts?</h2>
+  <p>This test uses only 160 routine-account days from <b>12 accounts</b>. The limits use scores from these days only.</p>
+  <div class="tbl"><table><thead><tr><th>Detector</th><th class="n">Top 1% of routine-account days</th><th class="n">Top 5% of routine-account days</th><th class="n">Top 10% of routine-account days</th></tr></thead><tbody>
+<tr><td>v1</td><td class="n">6%</td><td class="n">16%</td><td class="n">100%</td></tr>
+<tr><td>v2</td><td class="n">86%</td><td class="n">89%</td><td class="n">94%</td></tr>
+<tr><td>v3</td><td class="n">86%</td><td class="n">94%</td><td class="n">100%</td></tr>
+<tr><td>Rule 1</td><td class="n">3%</td><td class="n">9%</td><td class="n">100%</td></tr>
+<tr><td>Rule 2</td><td class="n">3%</td><td class="n">30%</td><td class="n">100%</td></tr>
+<tr><td>Separate: forest trained on routine accounts</td><td class="n">65%</td><td class="n">89%</td><td class="n">91%</td></tr>
+<tr><td>Separate: change in new computers</td><td class="n">81%</td><td class="n">91%</td><td class="n">92%</td></tr>
+<tr><td>Separate: change in new computers with another likely owner</td><td class="n">86%</td><td class="n">98%</td><td class="n">100%</td></tr>
+</tbody></table></div>
+  <p>One simple feature is slightly better than v3 at the 5% limit, but there are too few accounts to be sure. <b>No separate detector is clearly better.</b></p>
+  <h2 id="can-extra-alerts-find-quiet-attacks">Can extra alerts find quiet attacks?</h2>
+  <p>v3 gives low priority to days with fewer than two new computers. These methods score <b>only those days</b> and add alerts to v3's own:</p>
+  <div class="tbl"><table><thead><tr><th>Method</th><th class="n">Real alerts per day</th><th class="n">One new computer</th><th class="n">Slow</th><th class="n">Familiar computers at night</th><th class="n">Average of all nine</th></tr></thead><tbody>
+<tr><td>v3</td><td class="n">35.8</td><td class="n">3.6%</td><td class="n">9.2%</td><td class="n">0.4%</td><td class="n">61.7%</td></tr>
+<tr><td>v3 with a 1% limit</td><td class="n">71.5</td><td class="n">7.4%</td><td class="n">19.4%</td><td class="n">1.2%</td><td class="n">67.3%</td></tr>
+<tr><td>v3 + night change, +0.25%</td><td class="n">53.6</td><td class="n">3.8%</td><td class="n">10.6%</td><td class="n">2.8%</td><td class="n">62.2%</td></tr>
+<tr><td>v3 + night change, +0.5%</td><td class="n">71.5</td><td class="n">3.8%</td><td class="n">11.0%</td><td class="n">48.6%</td><td class="n">67.3%</td></tr>
+<tr><td>v3 + low affinity, +0.25%</td><td class="n">53.6</td><td class="n">3.8%</td><td class="n">9.8%</td><td class="n">0.6%</td><td class="n">61.9%</td></tr>
+<tr><td>v3 + low affinity, +0.5%</td><td class="n">71.5</td><td class="n">6.4%</td><td class="n">23.6%</td><td class="n">0.6%</td><td class="n">63.7%</td></tr>
+<tr><td>v3 + forest, +0.25%</td><td class="n">53.6</td><td class="n">19.6%</td><td class="n">28.2%</td><td class="n">3.4%</td><td class="n">66.0%</td></tr>
+<tr><td>v3 + forest, +0.5%</td><td class="n">71.5</td><td class="n">35.6%</td><td class="n">46.2%</td><td class="n">5.4%</td><td class="n">70.0%</td></tr>
+</tbody></table></div>
+  <ul>
+    <li><b>A separate forest helps find slow attacks and attacks using one new computer.</b> With 0.5% extra alerts, it finds more attacks on average than raising v3's limit to 1%. Both create about the same number of alerts.</li>
+    <li><b>A change in night logins</b> helps find attacks that use familiar computers at night.</li>
+    <li><b>Each method creates more alerts to review.</b> Adding 0.5% doubles the number. These methods need an independent test before use.</li>
+  </ul>
+  <h2 id="can-the-gru-s-surprise-score-help">Can the GRU's surprise score help?</h2>
+  <p>A gated recurrent unit (GRU) predicts each user's next computer. Its <b>surprise score</b> is higher when the actual computer is less likely. This GRU was trained on days 0–27. Each day's score is the highest surprise for the first visit to any computer that day.</p>
+  <div class="tbl"><table><thead><tr><th>Simulated attack</th><th class="n">Caught by surprise score</th><th class="n">Caught by v3</th></tr></thead><tbody>
+<tr><td>Burst 3</td><td class="n">24.4%</td><td class="n">98.4%</td></tr>
+<tr><td>Burst 5</td><td class="n">18.2%</td><td class="n">100.0%</td></tr>
+<tr><td>Burst 10</td><td class="n">23.2%</td><td class="n">100.0%</td></tr>
+<tr><td>Burst 20</td><td class="n">20.0%</td><td class="n">100.0%</td></tr>
+<tr><td>Routine account</td><td class="n">4.2%</td><td class="n">96.7%</td></tr>
+<tr><td>Popular computers</td><td class="n">7.4%</td><td class="n">47.4%</td></tr>
+<tr><td>One new computer</td><td class="n">13.2%</td><td class="n">3.6%</td></tr>
+<tr><td>Slow</td><td class="n">34.6%</td><td class="n">9.2%</td></tr>
+<tr><td>Familiar computers at night</td><td class="n">0.6%</td><td class="n">0.4%</td></tr>
+<tr><td>Average of all nine</td><td class="n">16.2%</td><td class="n">61.7%</td></tr>
+</tbody></table></div>
+  <p>On its own, the surprise score has an average recall of 16.2% and an average ROC-AUC of 0.956. It can also be used to add alerts on days with fewer than two new computers:</p>
+  <div class="tbl"><table><thead><tr><th>Method</th><th class="n">Real alerts per day</th><th class="n">One new computer</th><th class="n">Slow</th><th class="n">Familiar computers at night</th><th class="n">Average of all nine</th></tr></thead><tbody>
+<tr><td>v3</td><td class="n">35.8</td><td class="n">3.6%</td><td class="n">9.2%</td><td class="n">0.4%</td><td class="n">61.7%</td></tr>
+<tr><td>v3 + surprise, +0.25%</td><td class="n">53.6</td><td class="n">11.2%</td><td class="n">32.4%</td><td class="n">0.6%</td><td class="n">65.2%</td></tr>
+<tr><td>v3 + surprise, +0.5%</td><td class="n">71.5</td><td class="n">21.4%</td><td class="n">49.0%</td><td class="n">0.8%</td><td class="n">68.2%</td></tr>
+</tbody></table></div>
+  <p><b>The surprise score does not replace v3 or the simple rules.</b> Its high ROC-AUC does not mean it catches many attacks at a small alert limit. It is most useful for slow attacks. As a source of extra alerts, the simpler separate forest does better on average with the same number of alerts. The GRU does slightly better on slow attacks.</p>
+</section>
+<nav class="pager" aria-label="Previous and next sections">
+<a class="prev" rel="prev" href="final-test.html"><small>← Previous</small>Final test</a>
+<a class="next" rel="next" href="alerts.html"><small>Next →</small>Alerts for review</a>
+</nav>
+<footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>
+</main>
+
+</div>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

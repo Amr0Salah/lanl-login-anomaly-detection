@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conclusion and next steps | LANL Login Anomaly Study</title>
-<meta name="description" content="LANL Login Anomaly Study: A useful starting point for review, not a proven attack detector">
+<meta name="description" content="LANL Login Anomaly Study: A tested prototype, but not proven on real attacks">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="assets/report.css">
 <script src="assets/report.js" defer></script>
@@ -39,15 +39,17 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html" aria-current="page"><span class="num">15</span>Conclusion and next steps</a>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html" aria-current="page"><span class="num">17</span>Conclusion and next steps</a>
 <ol class="sub"><li><a href="#next-steps">Next steps</a></li></ol></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -55,20 +57,17 @@
 <main id="content" tabindex="-1">
 
 <section class="page" id="next">
-  <div class="eyebrow">15 · Conclusion and next steps</div>
-  <h1>A useful starting point for review, not a proven attack detector</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
-  <p>The analysis found clear activity patterns, several accounts to review, and a way to rank unusual user-days. Among v1–v3, v3 best fits the project's goals. However, it needs a feature fix and an independent test before its performance can be confirmed.</p>
+  <div class="eyebrow">17 · Conclusion and next steps</div>
+  <h1>A tested prototype, but not proven on real attacks</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>The project explores the data, fixes a feature problem and tests seven detectors using a plan saved in advance. v3 is slightly better than a simple rule in the final test, but both miss quieter attacks. The saved v3 model creates detailed alerts for analysts to review.</p>
   <h2 id="next-steps">Next steps</h2>
   <ol>
-    <li>Fix <code>new_foreign</code>, retrain v3 and measure how its results change.</li>
-    <li>Choose settings on separate validation data, then test once on untouched data.</li>
-    <li>Compare every detector, simple rule and at least one other algorithm on the same attacks.</li>
-    <li>Repeat the simulations, report confidence intervals and measure the effect of each feature.</li>
-    <li>Test a separate detector for routine or privileged accounts.</li>
-    <li>Test whether unexpected logins identified by the GRU help detect attacks.</li>
-    <li>Use data with attack labels and matching login records.</li>
-    <li>Ask analysts to review the alerts, starting with U8060, and record their decisions.</li>
+    <li><b>Ask analysts to review the open cases.</b> Start with U8060 on days 11, 22 and 45–49. Days 11 and 22 were not scored by the saved model, so they need to be added to the case log. Also review the random sample without alerts.</li>
+    <li><b>Test with real attack labels.</b> LANL's <a href="https://csr.lanl.gov/data/cyber1/">Comprehensive, Multi-Source Cyber-Security Events</a> dataset includes red-team events. Use its labels only with that dataset's own login records.</li>
+    <li><b>Choose a new version using a new plan.</b> Consider extra alerts for quiet attacks and the feature changes in <a href="checks.html">Extra checks</a>. Then run one new test on data from day 70 onwards.</li>
+    <li><b>Include Rule 2 in the next plan.</b> It is simple and performs almost as well as v3.</li>
+    <li><b>Prepare for live use.</b> Connect account, computer, change and security records. Then run in shadow mode, with checks but no analyst alerts, and review the results.</li>
   </ol>
 </section>
 <nav class="pager" aria-label="Previous and next sections">

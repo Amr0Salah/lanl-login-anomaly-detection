@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,7 +59,7 @@
 <section class="page" id="pairs">
   <div class="eyebrow">6 · User-computer pairs</div>
   <h1>New and short-lived access is part of normal activity</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <p>A <b>user-computer pair</b> shows that a user logged in to a computer at least once. New pairs can be a sign of <b>lateral movement</b>, where an attacker uses an account to move between computers. They can also be legitimate.</p>
   <h2 id="key-findings">Key findings</h2>
   <ul>
@@ -67,7 +69,7 @@
     <li><b>Many users rely on one computer:</b> about 20% of users make at least 90% of their logins to one computer.</li>
   </ul>
   <h2 id="pair-charts">Pair charts</h2>
-  <figure><a href="../features/f4_pairs.png"><img src="../features/f4_pairs.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per pair, the share of each user&#x27;s logins to their most-used computer, new pairs per day and active days per pair."></a><figcaption><b>Figure 6. User-computer pair patterns.</b> The gap near the left of the first chart comes from how the bars are grouped. It does not show missing data. The new-pairs chart <b>leaves out day 27</b>, which is included in the next figure. In the last chart, pairs with 29 active days include the final second as an extra day.</figcaption></figure>
+  <figure><a href="../features/f4_pairs.png"><img src="../features/f4_pairs.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per pair, the share of each user&#x27;s logins to their most-used computer, new pairs per day and active days per pair."></a><figcaption><b>Figure 6. User-computer pair patterns.</b> The gap near the left of the first chart comes from how the bars are grouped. It does not show missing data.</figcaption></figure>
   <figure><a href="../exploration/new_edges.png"><img src="../exploration/new_edges.png" width="1200" height="480" loading="lazy" alt="Bar chart on a logarithmic scale. New pairs fall from 42,177 on day 0, then rise and fall each week."></a><figcaption><b>Figure 7. New user-computer pairs per day.</b> All 42,177 pairs on day 0 are new <b>because the file starts there</b>. v1–v3 use days 0–6 to build history before training. New pairs also follow the weekly pattern. The vertical axis is logarithmic.</figcaption></figure>
 </section>
 <nav class="pager" aria-label="Previous and next sections">

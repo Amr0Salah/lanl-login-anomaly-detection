@@ -38,16 +38,18 @@
 <p class="menu-group">Detection</p>
 <ol>
 <li><a href="model.html" aria-current="page"><span class="num">10</span>Anomaly model</a>
-<ol class="sub"><li><a href="#how-it-works">How it works</a></li><li><a href="#three-versions">Three versions</a></li><li><a href="#the-12-features-in-v3">The 12 features in v3</a></li><li><a href="#how-changes-are-measured">How changes are measured</a></li><li><a href="#definitions">Definitions</a></li><li><a href="#new-foreign">Problem with new_foreign</a></li></ol></li>
+<ol class="sub"><li><a href="#how-it-works">How it works</a></li><li><a href="#three-versions">Three versions</a></li><li><a href="#the-12-features-in-v3">The 12 features in v3</a></li><li><a href="#how-changes-are-measured">How changes are measured</a></li><li><a href="#definitions">Definitions</a></li><li><a href="#new-foreign">Fixing new_foreign</a></li></ol></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,12 +59,12 @@
 <section class="page" id="model">
   <div class="eyebrow">10 · Anomaly model</div>
   <h1>Isolation Forest ranks unusual user-days</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <h2 id="how-it-works">How it works</h2>
   <p>An <b>Isolation Forest</b> finds unusual data without attack labels. It builds many trees by splitting the data at random. Unusual points tend to be separated in fewer splits, so they receive higher anomaly scores in this project.</p>
   <pre>score = 2 ^ ( -average path length / expected path length )</pre>
   <p>Before any extra rules are applied, a score near 1 is more unusual, while a score near 0.5 is not clearly unusual. <b>The score is not the probability of an attack.</b> It also does not show whether activity is harmful or legitimate.</p>
-  <p>Each version uses 300 trees, with 4,096 rows sampled for each tree. Days 0–6 build access history, days 7–17 train the models (81,249 user-days), and days 18–27 test them (67,210 user-days).</p>
+  <p>Each version uses 300 trees, with 4,096 rows sampled for each tree. Days 0–6 build access history. <b>The final models are trained on days 7–27</b>, settings are chosen using days 28–41, and the final test uses days 42–69. An earlier comparison trains on days 7–17 and uses days 18–27.</p>
   <h2 id="three-versions">Three versions</h2>
   <div class="tbl"><table>
     <thead><tr><th>Version</th><th>Features</th><th>Approach</th></tr></thead>
@@ -72,13 +74,14 @@
       <tr><td><b>v3 tuned (chosen)</b></td><td class="n">12</td><td>Adds <code>dev_new_unmanaged</code>, and puts days with fewer than two new computers below all other days</td></tr>
     </tbody>
   </table></div>
+  <p>In the final test, v1 and v2 use the owner's share of logins (<code>owner_strength</code>) instead of <code>new_foreign</code>. This option was chosen for them using validation data.</p>
   <h2 id="the-12-features-in-v3">The 12 features in v3</h2>
   <div class="tbl"><table>
     <thead><tr><th>Group</th><th>Features</th><th>What they measure</th></tr></thead>
     <tbody>
       <tr><td>Activity</td><td><code>log_events</code>, <code>hours_active</code>, <code>night_share</code>, <code>hub_share</code></td><td>Number of logins (log scale), hours with activity, and the shares of logins at hours 23 and 0–5 and to hubs</td></tr>
       <tr><td>Computers used</td><td><code>dev_computers</code>, <code>dev_new_computers</code>, <code>dev_new_single_touch</code></td><td>Changes in computers used, new computers, and new computers with 1–2 logins that day</td></tr>
-      <tr><td>Type of new access</td><td><code>dev_new_foreign</code>, <code>dev_new_to_network</code>, <code>dev_new_unmanaged</code></td><td>Changes in new non-hub computers linked to another or unknown owner, computers first seen in the data that day, and computers not used by a routine account on an earlier day</td></tr>
+      <tr><td>Type of new access</td><td><code>dev_new_foreign</code>, <code>dev_new_to_network</code>, <code>dev_new_unmanaged</code></td><td>Changes in new non-hub computers with another likely owner, computers first seen in the data that day, and computers not used by a routine account on an earlier day</td></tr>
       <tr><td>Compared with average</td><td><code>computers_vs_own_avg</code>, <code>new_vs_own_avg</code></td><td>Computers used and new computers, compared with the user's average</td></tr>
     </tbody>
   </table></div>
@@ -89,13 +92,22 @@ dev = sign(z) × log(1 + |z|)</pre>
   <p>The two average-based features use <code>today / (previous mean + 1)</code>. With no history, today's value is used for <code>z</code>, or for the mean in this calculation. Several features overlap, so they are not separate evidence.</p>
   <h2 id="definitions">Definitions</h2>
   <ul>
-    <li>A <b>hub</b> has at least 100 users in days 0–17.</li>
-    <li>A computer's <b>owner</b> is estimated as the user with the most logins to it in days 0–17.</li>
-    <li>A <b>routine account</b> uses a median of at least 20 computers per active day in days 7–17. There are 15. They may be administrator accounts, but this is not confirmed.</li>
+    <li>A <b>hub</b> had at least 100 users on earlier days.</li>
+    <li>A computer's <b>likely owner</b> is the user who made more than 50% of its logins on earlier days. It must have at least 10 earlier logins in total. Otherwise, its owner is <b>unknown</b>. This is an estimate, not proof of ownership.</li>
+    <li>A <b>routine account</b> used a median of at least 20 computers per active day, with at least 5 earlier active days. It may be an administrator account, but this is not confirmed. The days 18–27 comparison uses the original fixed group of 15 accounts for its routine-account results.</li>
     <li><b>"Unmanaged"</b> means that no routine account had used the computer on an earlier day. It does not show whether IT manages it.</li>
   </ul>
-  <h2 id="new-foreign">Problem with <code>new_foreign</code></h2>
-  <div class="callout">In the test period, this feature counts <b>100%</b> of new non-hub pairs as belonging to someone else, compared with 74.9% in training. In the test period, 31.4% of these pairs have no known owner. The feature cannot reliably show who owns a computer. Its effect on the results has not been measured, and <b>the <a href="results.html">detection results</a> and <a href="alerts.html">v3 alerts</a> still include this problem</b>.</div>
+  <h2 id="new-foreign">Fixing <code>new_foreign</code></h2>
+  <p>The old version used fixed data from days 0–17 to identify owners. In testing, it counted <b>100%</b> of new non-hub pairs as belonging to someone else, compared with 74.9% in training. In 31.4% of the test pairs, the owner was actually unknown.</p>
+  <p>The fixed version uses <b>only earlier days</b> and does not count unknown owners. The share of new non-hub pairs with another likely owner is 42.8% in training and 51.9% in validation. Some of this difference may come from having more earlier data in validation. Owners, hubs, routine accounts and first-use dates all follow the same earlier-days-only rule.</p>
+  <p>If a computer is new to a user, that user cannot already be its owner. For this reason, four ownership options were compared, including one without ownership features. These are the average recalls for v3 on validation data at the 0.5% alert limit:</p>
+  <div class="tbl"><table><thead><tr><th>Ownership features in v3</th><th class="n">No minimum</th><th class="n">At least 1 new computer</th><th class="n">At least 2 new computers</th></tr></thead><tbody>
+<tr><td>None</td><td class="n">53.0%</td><td class="n">54.3%</td><td class="n">56.9%</td></tr>
+<tr><td>Foreign</td><td class="n">59.4%</td><td class="n">60.1%</td><td class="n">61.7%</td></tr>
+<tr><td>Both</td><td class="n">57.8%</td><td class="n">58.8%</td><td class="n">60.8%</td></tr>
+<tr><td>Strength</td><td class="n">60.4%</td><td class="n">61.0%</td><td class="n">62.1%</td></tr>
+</tbody></table></div>
+  <p>Using <code>new_foreign</code> and requiring at least two new computers was chosen. Using owner strength scored slightly higher, but within the plan's 1-point margin. The two options also tied on the number of features and the share of alerts from users with at least three alert days, so the plan chose the one listed first.</p>
 </section>
 <nav class="pager" aria-label="Previous and next sections">
 <a class="prev" rel="prev" href="investigations.html"><small>← Previous</small>Account investigations</a>

@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,17 +59,19 @@
 <section class="page" id="cases">
   <div class="eyebrow">9 · Account investigations</div>
   <h1>Four accounts with unusually broad access</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>The charts and account details cover days 0–27. U8060's section also includes its later alerts.</p>
   <p>Login records show <b>what happened, but not why</b>. The explanations below are possibilities that need to be checked against account, asset and change records.</p>
   <h2 id="how-to-read-the-charts">How to read the charts</h2>
-  <div class="callout info">The left chart shows all computers used each day in blue and new computers in red. The middle chart shows logins by hour. In the right chart, each point is a login. Its height only identifies the computer, so <b>higher does not mean more important or more unusual</b>. Days with no activity are missing from the left chart. The dashed line should mark the end of days 0–6, but <b>for U8060 and U4258 it is one day too late</b>.</div>
+  <div class="callout info">The left chart shows all computers used each day in blue and new computers in red. The middle chart shows logins by hour. In the right chart, each point is a login. Its height only identifies the computer, so <b>higher does not mean more important or more unusual</b>. The dashed line marks the end of days 0–6.</div>
 
   <article class="case">
     <h2 id="u8060">U8060 <span class="tag">Highest review priority</span></h2>
     <p>On <b>day 11</b>, U8060 reached 71 new computers in 189 minutes and did not use 70 of them again in the data. On <b>day 22</b>, it reached 44 more, with a median of 104.5 logins each that day. It used two of them again later.</p>
-    <p>Of the 44 new computers on day 22, 40 had not been used by a <a href="model.html#definitions">routine account</a> on an earlier day. Routine accounts normally use many computers. This does not show who manages them. Day 22 ranks 12th among v3's 68 alerts. Day 11 has the highest score across days 7–27, but <b>it is in the training period and is not an independent test result</b>.</p>
+    <p>Of the 44 new computers on day 22, 41 had not been used by a <a href="model.html#definitions">routine account</a> on an earlier day. Routine accounts normally use many computers. This does not show who manages them. In the days 18–27 comparison after the feature fix, day 22 ranks 10th among v3's 68 alerts. Day 11 has the highest score across days 7–27, but <b>it is in the training period and is not an independent test result</b>.</p>
+    <p><b>It happened again in the final test period.</b> v3 flagged U8060 on days 45, 46 and 49. On day 45, it used 103 computers, <b>90 of them new to it</b>. This was the fourth-highest score among 661 alerts. Repeated activity does not prove an attack, because it could also be approved work.</p>
     <figure><a href="../investigations/deepdive_U8060.png"><img src="../investigations/deepdive_U8060.png" width="1760" height="440" loading="lazy" alt="Three charts for U8060 showing two large increases in computers used, on days 11 and 22, most logins during hours 13 to 15, and access to many computers on those two days."></a><figcaption><b>Figure 9. U8060 activity.</b> The two increases are clear in the left and right charts. U8060's most-used computer is C137, but this is where it logged in <b>to</b>. The data does not show where the logins came from.</figcaption></figure>
-    <p><b>What to check:</b> the account owner, approved work, where the logins came from and other security logs for both days.</p>
+    <p><b>What to check:</b> the account owner, approved work, where the logins came from and other security logs for days 11, 22 and 45–49.</p>
   </article>
 
   <article class="case">

@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,7 +59,7 @@
 <section class="page" id="features">
   <div class="eyebrow">7 · Exploratory features</div>
   <h1>Thirteen features help describe each user</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <p>These features summarise how active users are, how many computers they use, when they log in and how often they access new computers. They were used to explore the data. <b>They are not the 12 features used by v3</b>, and no model was trained on this table.</p>
   <h2 id="how-features-are-related">How features are related</h2>
   <figure class="narrow"><a href="../features/f5_feature_corr.png"><img src="../features/f5_feature_corr.png" width="1035" height="862" loading="lazy" alt="Heatmap of Spearman correlations between 13 user features. Total logins and logins per active day are very strongly correlated."></a><figcaption><b>Figure 8. Correlations between exploratory features.</b> Values near 1 mean that two features tend to increase together. Values near −1 mean that one tends to fall as the other rises. Correlation does not show cause.</figcaption></figure>
@@ -69,10 +71,10 @@
   <h2 id="feature-summary">Feature summary</h2>
   <details><summary>Summary of all 13 features</summary><div class="tbl tall" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th>Feature</th><th class="n">Mean</th><th class="n">Median</th><th class="n">90th percentile</th><th class="n">99th percentile</th><th class="n">Maximum</th></tr></thead><tbody>
 <tr><td>events</td><td class="n">6,757</td><td class="n">2,442</td><td class="n">10,761</td><td class="n">80,324</td><td class="n">2,676,710</td></tr>
-<tr><td>active_days</td><td class="n">20</td><td class="n">21</td><td class="n">28</td><td class="n">28</td><td class="n">29</td></tr>
+<tr><td>active_days</td><td class="n">20</td><td class="n">21</td><td class="n">28</td><td class="n">28</td><td class="n">28</td></tr>
 <tr><td>distinct_computers</td><td class="n">10.75</td><td class="n">9</td><td class="n">19</td><td class="n">40</td><td class="n">626</td></tr>
-<tr><td>events_per_day</td><td class="n">286.3</td><td class="n">112</td><td class="n">453.86</td><td class="n">3,145</td><td class="n">92,300</td></tr>
-<tr><td>computers_per_day</td><td class="n">4.05</td><td class="n">3.56</td><td class="n">7.45</td><td class="n">11.38</td><td class="n">124.71</td></tr>
+<tr><td>events_per_day</td><td class="n">287.03</td><td class="n">112</td><td class="n">453.92</td><td class="n">3,145</td><td class="n">95,597</td></tr>
+<tr><td>computers_per_day</td><td class="n">4.05</td><td class="n">3.56</td><td class="n">7.45</td><td class="n">11.38</td><td class="n">127.75</td></tr>
 <tr><td>max_computers_one_day</td><td class="n">7.04</td><td class="n">7</td><td class="n">12</td><td class="n">19</td><td class="n">157</td></tr>
 <tr><td>top_computer_share</td><td class="n">0.69</td><td class="n">0.71</td><td class="n">0.98</td><td class="n">1</td><td class="n">1</td></tr>
 <tr><td>night_share</td><td class="n">0.13</td><td class="n">0.12</td><td class="n">0.27</td><td class="n">0.61</td><td class="n">1</td></tr>
@@ -82,7 +84,7 @@
 <tr><td>single_event_computers</td><td class="n">0.87</td><td class="n">0</td><td class="n">2</td><td class="n">5</td><td class="n">192</td></tr>
 <tr><td>burstiness</td><td class="n">1.84</td><td class="n">1.75</td><td class="n">2.66</td><td class="n">3.79</td><td class="n">6.63</td></tr>
 </tbody></table></div>
-    <p class="small"><code>burstiness</code> is the highest number of computers used in one day divided by the daily average. <code>night_share</code> covers hours 23 and 0–5. Maximum <code>active_days</code> is 29 because the final second was counted as an extra day.</p></details>
+    <p class="small"><code>burstiness</code> is the highest number of computers used in one day divided by the daily average. <code>night_share</code> covers hours 23 and 0–5.</p></details>
 </section>
 <nav class="pager" aria-label="Previous and next sections">
 <a class="prev" rel="prev" href="pairs.html"><small>← Previous</small>User-computer pairs</a>

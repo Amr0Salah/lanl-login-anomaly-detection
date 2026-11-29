@@ -125,7 +125,7 @@
     });
   }
 
-  function grouped(el, { categories, names, values }) {
+  function grouped(el, { categories, names, values, digits = 0 }) {
     const classes = names.length === 1 ? ['c'] : ['a', 'b', 'c'];
     categories.forEach((category, i) => {
       const group = document.createElement('div');
@@ -135,7 +135,7 @@
       cols.className = 'cols';
       label.textContent = category;
       names.forEach((name, j) => addBar(cols, values[j][i], 100, classes[j],
-        `${name}, ${category}: ${values[j][i]}%`, Math.round(values[j][i]) + '%'));
+        `${name}, ${category}: ${values[j][i]}%`, values[j][i].toFixed(digits) + '%'));
       group.append(cols, label);
       el.append(group);
     });

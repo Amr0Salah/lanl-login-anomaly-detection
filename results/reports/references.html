@@ -39,14 +39,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html" aria-current="page"><span class="num">16</span>Files and references</a>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html" aria-current="page"><span class="num">18</span>Files and references</a>
 <ol class="sub"><li><a href="#saved-files">Saved files</a></li><li><a href="#references">References</a></li></ol></li>
 </ol>
   </nav>
@@ -55,28 +57,30 @@
 <main id="content" tabindex="-1">
 
 <section class="page" id="files">
-  <div class="eyebrow">16 · Files and references</div>
+  <div class="eyebrow">18 · Files and references</div>
   <h1>Explore the saved results</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <h2 id="saved-files">Saved files</h2>
   <div class="tbl"><table>
     <thead><tr><th>Results</th><th>Created by</th></tr></thead>
     <tbody>
       <tr><td><a href="../exploration/user_stats.csv">User statistics</a>, <a href="../exploration/computer_stats.csv">computer statistics</a> and <a href="../exploration/daily_spikes.csv">daily increases</a></td><td><code>src/analyze_lanl.py</code></td></tr>
       <tr><td><a href="../features/user_features.csv">Exploratory features for each user</a></td><td><code>src/eda_features.py</code></td></tr>
-      <tr><td><a href="../anomaly_detection/alerts_top0.1pct.csv">All v3 alerts</a> and <a href="../anomaly_detection/top_users.csv">top users by highest score</a> (days 7–27, including training days)</td><td><code>src/ml_anomaly.py</code></td></tr>
+      <tr><td><a href="../evaluation/validation_options.csv">All validation options</a> and <a href="../evaluation/final_test_attacks.csv">whether each detector caught each final-test attack</a></td><td><code>src/evaluate_detectors.py</code></td></tr>
+      <tr><td><a href="../alerts/alerts.csv">All alerts from days 42–69</a>, <a href="../alerts/alert_computers.csv">computers used</a> and <a href="../alerts/case_log.csv">case log</a></td><td><code>src/score_days.py</code></td></tr>
+      <tr><td>Fixed v3's <a href="../anomaly_detection/alerts_top0.1pct.csv">68 alerts</a> and <a href="../anomaly_detection/top_users.csv">top users by highest score</a> (days 7–27, including training days), plus <a href="../anomaly_detection/ownership_fix_by_seed.csv">detection</a> and <a href="../anomaly_detection/ownership_fix_alerts.csv">alert</a> results from before and after the fix</td><td><code>src/ml_anomaly.py</code></td></tr>
       <tr><td><a href="../additional_experiments/top_alerts_test_week.csv">The second detector's top 20</a></td><td><code>src/train_ueba.py</code></td></tr>
-      <tr><td>Account charts (<a href="investigations.html">Section 9</a>)</td><td><code>src/deepdive_users.py</code></td></tr>
-      <tr><td>ALS and GRU results (<a href="experiments.html">Section 13</a>)</td><td><code>src/train_affinity.py</code>, <code>src/train_sequence.py</code></td></tr>
+      <tr><td>Account charts (<a href="investigations.html">Account investigations</a>)</td><td><code>src/deepdive_users.py</code></td></tr>
+      <tr><td>ALS and GRU prediction results (<a href="experiments.html">Additional experiments</a>)</td><td><code>src/train_affinity.py</code>, <code>src/train_sequence.py</code></td></tr>
     </tbody>
   </table></div>
   <p class="small">Select any figure to open it at full size. This report is a saved snapshot and <b>does not update when the scripts are run again</b>.</p>
   <h2 id="references">References</h2>
   <ol>
     <li>A. D. Kent, "User-Computer Authentication Associations in Time," Los Alamos National Laboratory, 2014. <a href="https://doi.org/10.11578/1160076">doi:10.11578/1160076</a>. Released under CC0 1.0.</li>
-    <li>A. Hagberg, A. Kent, N. Lemons and J. Neil, "Credential hopping in authentication graphs," <i>2014 International Conference on Signal-Image Technology Internet-Based Systems (SITIS)</i>, IEEE Computer Society, November 2014.</li>
-    <li>F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," <i>IEEE International Conference on Data Mining (ICDM)</i>, 2008.</li>
-    <li>Y. Hu, Y. Koren and C. Volinsky, "Collaborative Filtering for Implicit Feedback Datasets," <i>IEEE International Conference on Data Mining (ICDM)</i>, 2008.</li>
+    <li>A. Hagberg, N. Lemons, A. Kent and J. Neil, "Connected Components and Credential Hopping in Authentication Graphs," <i>2014 Tenth International Conference on Signal-Image Technology and Internet-Based Systems (SITIS)</i>, IEEE, 2014. <a href="https://doi.org/10.1109/SITIS.2014.95">doi:10.1109/SITIS.2014.95</a>. LANL lists this paper under a shorter title.</li>
+    <li>F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," <i>2008 Eighth IEEE International Conference on Data Mining (ICDM)</i>, pp. 413–422. <a href="https://doi.org/10.1109/ICDM.2008.17">doi:10.1109/ICDM.2008.17</a></li>
+    <li>Y. Hu, Y. Koren and C. Volinsky, "Collaborative Filtering for Implicit Feedback Datasets," <i>2008 Eighth IEEE International Conference on Data Mining (ICDM)</i>, pp. 263–272. <a href="https://doi.org/10.1109/ICDM.2008.22">doi:10.1109/ICDM.2008.22</a></li>
   </ol>
 </section>
 <nav class="pager" aria-label="Previous and next sections">

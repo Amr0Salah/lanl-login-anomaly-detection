@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,7 +59,7 @@
 <section class="page" id="users">
   <div class="eyebrow">4 · Users</div>
   <h1>A small group of accounts makes many of the logins</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <div class="stats">
     <div class="stat"><b>2,442</b><span>median logins per user</span></div>
     <div class="stat"><b>9</b><span>median computers per user</span></div>
@@ -71,7 +73,7 @@
     <li><b>Most users appear early.</b> 85% first appear on day 0, when the file starts. This does not mean the accounts were created that day.</li>
   </ul>
   <h2 id="user-charts">User charts</h2>
-  <figure><a href="../features/f2_user.png"><img src="../features/f2_user.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per user, how logins are spread across users, active days per user and new users per day."></a><figcaption><b>Figure 3. User activity.</b> Most users have hundreds to thousands of logins, but a few have far more. The curve shows the share of logins made by the most active users. A few accounts show 29 active days because the final second was counted as an extra day.</figcaption></figure>
+  <figure><a href="../features/f2_user.png"><img src="../features/f2_user.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per user, how logins are spread across users, active days per user and new users per day."></a><figcaption><b>Figure 3. User activity.</b> Most users have hundreds to thousands of logins, but a few have far more. The curve shows the share of logins made by the most active users.</figcaption></figure>
   <figure class="narrow"><a href="../exploration/user_degree.png"><img src="../exploration/user_degree.png" width="840" height="480" loading="lazy" alt="Scatter plot on logarithmic axes. Most users use fewer than 20 computers, while one user uses 626."></a><figcaption><b>Figure 4. Computers used by each user.</b> Each point shows how many users used a given number of computers. The point on the far right is <span class="id">U4075</span>, with 626 computers.</figcaption></figure>
   <h2 id="top-users">Top users</h2>
   <div class="grid2">
@@ -79,7 +81,7 @@
 <tr><td>U4075</td><td class="n">10,523</td><td class="n">626</td><td class="n">28</td></tr>
 <tr><td>U4258</td><td class="n">16,377</td><td class="n">182</td><td class="n">27</td></tr>
 <tr><td>U8060</td><td class="n">27,791</td><td class="n">178</td><td class="n">24</td></tr>
-<tr><td>U12</td><td class="n">2,676,710</td><td class="n">164</td><td class="n">29</td></tr>
+<tr><td>U12</td><td class="n">2,676,710</td><td class="n">164</td><td class="n">28</td></tr>
 <tr><td>U5204</td><td class="n">5,641</td><td class="n">161</td><td class="n">28</td></tr>
 <tr><td>U7966</td><td class="n">348</td><td class="n">134</td><td class="n">20</td></tr>
 <tr><td>U570</td><td class="n">37,116</td><td class="n">92</td><td class="n">28</td></tr>
@@ -88,19 +90,18 @@
 <tr><td>U2103</td><td class="n">12,653</td><td class="n">82</td><td class="n">23</td></tr>
 </tbody></table></div></details>
     <details><summary>Top 10 users by number of logins</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Logins</th><th class="n">Computers</th><th class="n">Active days</th></tr></thead><tbody>
-<tr><td>U12</td><td class="n">2,676,710</td><td class="n">164</td><td class="n">29</td></tr>
+<tr><td>U12</td><td class="n">2,676,710</td><td class="n">164</td><td class="n">28</td></tr>
 <tr><td>U13</td><td class="n">1,194,429</td><td class="n">15</td><td class="n">28</td></tr>
 <tr><td>U128</td><td class="n">900,805</td><td class="n">6</td><td class="n">24</td></tr>
 <tr><td>U4148</td><td class="n">796,339</td><td class="n">5</td><td class="n">28</td></tr>
 <tr><td>U60</td><td class="n">696,906</td><td class="n">27</td><td class="n">28</td></tr>
-<tr><td>U112</td><td class="n">656,954</td><td class="n">19</td><td class="n">29</td></tr>
+<tr><td>U112</td><td class="n">656,954</td><td class="n">19</td><td class="n">28</td></tr>
 <tr><td>U77</td><td class="n">596,461</td><td class="n">5</td><td class="n">28</td></tr>
 <tr><td>U124</td><td class="n">571,272</td><td class="n">29</td><td class="n">28</td></tr>
-<tr><td>U438</td><td class="n">513,249</td><td class="n">11</td><td class="n">29</td></tr>
+<tr><td>U438</td><td class="n">513,249</td><td class="n">11</td><td class="n">28</td></tr>
 <tr><td>U156</td><td class="n">487,611</td><td class="n">21</td><td class="n">28</td></tr>
 </tbody></table></div></details>
   </div>
-  <p class="small">In these tables, 29 active days includes the final second, which was counted as an extra day.</p>
 </section>
 <nav class="pager" aria-label="Previous and next sections">
 <a class="prev" rel="prev" href="time.html"><small>← Previous</small>Activity over time</a>

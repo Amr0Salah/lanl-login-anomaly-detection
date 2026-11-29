@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,13 +59,13 @@
 <section class="page" id="screening">
   <div class="eyebrow">8 · First checks for unusual activity</div>
   <h1>Different checks find different accounts</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <p>These checks helped identify activity to review. They use the full data file and are <b>not tests of the models</b>. Appearing in one of these tables does not mean an account is malicious.</p>
   <h2 id="what-the-checks-found">What the checks found</h2>
   <ul>
     <li><b>New computers in one day:</b> U8060 on day 11 has the most (71), followed by U5204 on days 16 and 15. U4075 appears most often in the table, so this check alone can repeatedly flag the same account.</li>
     <li><b>Many computers in one hour:</b> U4075 and U4258 appear most often. They may be doing scheduled or administrative work, but this is not confirmed.</li>
-    <li><b>Compared with the user's average:</b> only U1444 on day 24 and U3748 on day 17 used at least 20 computers and were more than 4 standard deviations above their average. This method includes the unusual day in the average, so it can miss large changes.</li>
+    <li><b>Compared with the user's average:</b> U1444 on day 24, U3748 on day 17 and U12 on day 1 each used at least 20 computers and were more than 4 standard deviations above their average. This method includes the unusual day in the average, so it can miss large changes.</li>
     <li><b>Activity in quiet hours:</b> U3730 and U4096 have all their logins in the six quietest hours (1–5 and 23). This could be normal for a service or a different work schedule.</li>
   </ul>
   <h2 id="detailed-results">Detailed results</h2>
@@ -105,6 +107,7 @@
     <details><summary>Largest increases over a user's average</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Day</th><th class="n">Computers that day</th><th class="n">User&#x27;s average</th><th class="n">Standard deviations above average</th></tr></thead><tbody>
 <tr><td>U1444</td><td class="n">24</td><td class="n">25</td><td class="n">4.6</td><td class="n">4.4</td></tr>
 <tr><td>U3748</td><td class="n">17</td><td class="n">28</td><td class="n">5.9</td><td class="n">4.2</td></tr>
+<tr><td>U12</td><td class="n">1</td><td class="n">153</td><td class="n">127.8</td><td class="n">4</td></tr>
 </tbody></table></div></details>
     <details><summary>Highest share of logins in quiet hours</summary><div class="tbl"><table><thead><tr><th>User</th><th class="n">Share in quiet hours</th><th class="n">Logins</th></tr></thead><tbody>
 <tr><td>U3730</td><td class="n">1</td><td class="n">343</td></tr>

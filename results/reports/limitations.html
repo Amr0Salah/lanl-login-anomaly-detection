@@ -39,15 +39,17 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html" aria-current="page"><span class="num">14</span>Limitations</a>
+<li><a href="limitations.html" aria-current="page"><span class="num">16</span>Limitations</a>
 <ol class="sub"><li><a href="#testing">Testing</a></li><li><a href="#models">Models</a></li><li><a href="#data-and-live-use">Data and live use</a></li></ol></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -55,26 +57,31 @@
 <main id="content" tabindex="-1">
 
 <section class="page" id="limits">
-  <div class="eyebrow">14 · Limitations</div>
+  <div class="eyebrow">16 · Limitations</div>
   <h1>What these results do not show</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <h2 id="testing">Testing</h2>
   <ul>
-    <li><b>Performance on real attacks is unknown.</b> There are no attack labels, and the simulations are simplified. Some features directly measure the activity added by the simulations.</li>
-    <li><b>The chosen versions have not been tested on untouched data.</b> v3 was chosen using its test period. The second detector was changed after its test results were seen.</li>
-    <li><b>Some comparisons are missing.</b> v1–v3 were not compared with simple rules, and other anomaly detection algorithms were not tested.</li>
-    <li><b>Some test groups are small.</b> There are 25 attacks for each ordinary-user size and 15 on routine accounts. The results come from single runs without confidence intervals.</li>
+    <li><b>Performance on real attacks is unknown.</b> There are no attack labels, so precision, F1 and the false-positive rate for real attacks cannot be measured. The simulated attacks are simplified, and some features directly measure what they add.</li>
+    <li><b>The main measure depends on the chosen attacks.</b> Each of the nine types counts equally, but this may not match how often they happen. A different mix could change which detector does best.</li>
+    <li><b>The confidence intervals are limited.</b> They allow for repeated attacks on the same accounts, but not for other networks, time periods or attack types. The final test uses only one trained model for each detector.</li>
+    <li><b>There are few routine accounts.</b> The final test includes 13, and their administrator role is not confirmed.</li>
+    <li><b>Days 42–69 are no longer independent.</b> Changes based on their results need a new test on later days.</li>
+    <li><b>The extra checks use validation data only.</b> They are ideas to test further, not independent results.</li>
   </ul>
   <h2 id="models">Models</h2>
   <ul>
-    <li><b>Attacks may already be in the training data.</b> This can make similar activity look more normal, especially if attacks are common or similar. Analyst triage could help remove confirmed attacks, but missed attacks could remain.</li>
-    <li><b><a href="model.html#new-foreign"><code>new_foreign</code></a> is unreliable.</b> Its effect on v3's results has not been measured.</li>
-    <li><b>v3 has blind spots.</b> It gives low priority to attacks that reach fewer than two new computers and is weaker than v1 on routine accounts.</li>
+    <li><b>v3 is only slightly better than a simple rule.</b> It creates more real alerts than Rule 2 when both use their validation alert limits.</li>
+    <li><b>v3 has blind spots.</b> It gives low priority to days with fewer than two new computers. It misses most slow attacks, attacks using one new computer, and attacks that use familiar computers at night.</li>
+    <li><b>Likely owners are estimates.</b> They are based on earlier logins, not ownership records. Many new computers have an unknown owner.</li>
+    <li><b>Attacks may be in the training data.</b> This can make similar activity look normal. Reviewed decisions can help remove confirmed attacks, but some may still be missed. No decisions have been recorded yet.</li>
+    <li><b>The second anomaly detector was first developed using its test results.</b> The final test uses the fixed test plan, but the results in Additional experiments are likely optimistic.</li>
   </ul>
   <h2 id="data-and-live-use">Data and live use</h2>
   <ul>
-    <li><b>The data is limited.</b> It covers one network for 28 days, with only successful logins and some servers removed. "New" means new in this file, and calendar dates and clock times are assumed.</li>
-    <li><b>This is not a live system.</b> v3 processes complete days from past data, and its alert limit uses scores from the whole test period. The trained v3 model is not saved.</li>
+    <li><b>The data covers one network.</b> It includes only successful logins, and some Active Directory servers were removed. "New" means new in this data, and real dates and clock times are unknown.</li>
+    <li><b>The full download was damaged.</b> The evaluation uses a continuous section that passed its error checks. Its overlap matches the first file, but there was no separate copy of days 28–69 to compare.</li>
+    <li><b>This is not a live system.</b> It scores complete days from prepared data and does not include account, computer or change records. Security, privacy and legal reviews are still needed.</li>
   </ul>
 </section>
 <nav class="pager" aria-label="Previous and next sections">

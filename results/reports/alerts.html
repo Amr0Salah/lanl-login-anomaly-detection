@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alerts in the original data | LANL Login Anomaly Study</title>
-<meta name="description" content="LANL Login Anomaly Study: v3 flags 68 user-days for review">
+<title>Alerts for review | LANL Login Anomaly Study</title>
+<meta name="description" content="LANL Login Anomaly Study: 661 user-days to review, with details for each one">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="assets/report.css">
 <script src="assets/report.js" defer></script>
@@ -39,15 +39,17 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html" aria-current="page"><span class="num">12</span>Alerts in the original data</a>
-<ol class="sub"><li><a href="#alerts-per-day">Alerts per day</a></li><li><a href="#top-10-alerts">Top 10 alerts</a></li><li><a href="#all-v3-alerts">All v3 alerts</a></li><li><a href="#how-to-use-these-alerts">How to use these alerts</a></li></ol></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html" aria-current="page"><span class="num">14</span>Alerts for review</a>
+<ol class="sub"><li><a href="#alerts-per-day">Alerts per day</a></li><li><a href="#top-20-alerts">Top 20 alerts</a></li><li><a href="#files-for-review">Files for review</a></li><li><a href="#how-to-use-these-alerts">How to use these alerts</a></li></ol></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -55,106 +57,52 @@
 <main id="content" tabindex="-1">
 
 <section class="page" id="alerts">
-  <div class="eyebrow">12 · Alerts in the original data</div>
-  <h1>v3 flags 68 user-days for review</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
-  <p>These alerts cover 66 users over days 18–27. The top 0.1% averages about 7 alerts per day, but the actual number ranges from <b>0 to 18</b>. The highest-scoring user-days are U1444 (day 24), U8824 (day 25) and U8693 (day 23). U8060 ranks 12th on day 22.</p>
+  <div class="eyebrow">14 · Alerts for review</div>
+  <h1>661 user-days to review, with details for each one</h1>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p>The saved v3 model uses the fixed 0.5% validation limit on days 42–69. It creates <b>661 alerts from 579 users</b>. These match the final test's real alerts. There are 23.6 alerts per day on average, but the number ranges from <b>0 to 72</b>. 11 alerts are from <a href="model.html#definitions">routine accounts</a>.</p>
   <h2 id="alerts-per-day">Alerts per day</h2>
   <div class="chart">
-    <div class="chart-title">v3 alerts per day (top 0.1%)</div>
-    <div class="cols" id="alert-days" data-chart='{"type": "columns", "values": [7, 1, 0, 10, 8, 18, 15, 6, 2, 1], "start": 18, "name": "Day", "unit": "alerts", "digits": 0, "all": true}' role="group" aria-label="v3 alerts per day. There are none on day 20 and 18 on day 23."></div>
-    <div class="axis"><span>day 18</span><span>27</span></div>
+    <div class="chart-title">v3 alerts per day (days 42–69)</div>
+    <div class="cols" id="final-alert-days" role="group" aria-label="v3 alerts per day, from 0 to 72" data-chart='{"type": "columns", "values": [0, 1, 0, 72, 32, 2, 5, 54, 30, 22, 1, 0, 3, 2, 49, 39, 59, 47, 31, 2, 1, 47, 40, 48, 40, 29, 3, 2], "start": 42, "name": "Day", "unit": "alerts", "digits": 0}'></div>
+    <div class="axis"><span>day 42</span><span>69</span></div>
   </div>
-  <h2 id="top-10-alerts">Top 10 alerts</h2>
-  <div class="tbl"><table><thead><tr><th class="n">Rank</th><th>User</th><th class="n">Day</th><th class="n">Score</th><th class="n">Logins</th><th class="n">Computers</th><th class="n">New computers</th><th class="n">New with 1–2 logins</th><th class="n">New to the network</th><th class="n">No earlier routine access</th></tr></thead><tbody>
-<tr><td class="n">1</td><td>U1444</td><td class="n">24</td><td class="n">0.781</td><td class="n">169</td><td class="n">25</td><td class="n">21</td><td class="n">16</td><td class="n">1</td><td class="n">17</td></tr>
-<tr><td class="n">2</td><td>U8824</td><td class="n">25</td><td class="n">0.764</td><td class="n">124</td><td class="n">31</td><td class="n">24</td><td class="n">24</td><td class="n">0</td><td class="n">20</td></tr>
-<tr><td class="n">3</td><td>U8693</td><td class="n">23</td><td class="n">0.750</td><td class="n">6,306</td><td class="n">38</td><td class="n">21</td><td class="n">1</td><td class="n">1</td><td class="n">20</td></tr>
-<tr><td class="n">4</td><td>U2486</td><td class="n">18</td><td class="n">0.745</td><td class="n">137</td><td class="n">8</td><td class="n">7</td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">5</td><td>U9226</td><td class="n">24</td><td class="n">0.736</td><td class="n">62</td><td class="n">14</td><td class="n">11</td><td class="n">4</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">6</td><td>U7965</td><td class="n">23</td><td class="n">0.731</td><td class="n">25</td><td class="n">13</td><td class="n">12</td><td class="n">12</td><td class="n">11</td><td class="n">12</td></tr>
-<tr><td class="n">7</td><td>U5088</td><td class="n">24</td><td class="n">0.730</td><td class="n">130</td><td class="n">8</td><td class="n">7</td><td class="n">5</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">8</td><td>U3993</td><td class="n">19</td><td class="n">0.729</td><td class="n">35</td><td class="n">13</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">9</td><td>U6647</td><td class="n">24</td><td class="n">0.727</td><td class="n">64</td><td class="n">9</td><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">2</td></tr>
-<tr><td class="n">10</td><td>U9778</td><td class="n">23</td><td class="n">0.720</td><td class="n">25</td><td class="n">7</td><td class="n">7</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
+  <h2 id="top-20-alerts">Top 20 alerts</h2>
+  <div class="tbl tall" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th class="n">Rank</th><th>User</th><th class="n">Day</th><th class="n">Score</th><th class="n">Logins</th><th class="n">Computers</th><th class="n">New computers</th><th class="n">Another likely owner</th><th class="n">Unknown owner</th><th class="n">New with 1–2 logins</th><th class="n">New to the network</th><th class="n">No earlier routine access</th></tr></thead><tbody>
+<tr><td class="n">1</td><td>U4121</td><td class="n">45</td><td class="n">0.803</td><td class="n">286</td><td class="n">32</td><td class="n">28</td><td class="n">22</td><td class="n">4</td><td class="n">25</td><td class="n">3</td><td class="n">25</td></tr>
+<tr><td class="n">2</td><td>U5439</td><td class="n">58</td><td class="n">0.800</td><td class="n">400</td><td class="n">40</td><td class="n">37</td><td class="n">31</td><td class="n">6</td><td class="n">36</td><td class="n">1</td><td class="n">37</td></tr>
+<tr><td class="n">3</td><td>U36</td><td class="n">66</td><td class="n">0.795</td><td class="n">294</td><td class="n">48</td><td class="n">33</td><td class="n">28</td><td class="n">5</td><td class="n">32</td><td class="n">0</td><td class="n">29</td></tr>
+<tr><td class="n">4</td><td>U8060</td><td class="n">45</td><td class="n">0.793</td><td class="n">57,327</td><td class="n">103</td><td class="n">90</td><td class="n">79</td><td class="n">11</td><td class="n">7</td><td class="n">5</td><td class="n">82</td></tr>
+<tr><td class="n">5</td><td>U2419</td><td class="n">57</td><td class="n">0.792</td><td class="n">156</td><td class="n">19</td><td class="n">18</td><td class="n">18</td><td class="n">0</td><td class="n">17</td><td class="n">0</td><td class="n">16</td></tr>
+<tr><td class="n">6</td><td>U7922</td><td class="n">65</td><td class="n">0.791</td><td class="n">539</td><td class="n">41</td><td class="n">31</td><td class="n">30</td><td class="n">1</td><td class="n">29</td><td class="n">0</td><td class="n">29</td></tr>
+<tr><td class="n">7</td><td>U3208</td><td class="n">45</td><td class="n">0.790</td><td class="n">277</td><td class="n">26</td><td class="n">20</td><td class="n">18</td><td class="n">2</td><td class="n">19</td><td class="n">1</td><td class="n">20</td></tr>
+<tr><td class="n">8</td><td>U2181</td><td class="n">50</td><td class="n">0.778</td><td class="n">238</td><td class="n">18</td><td class="n">14</td><td class="n">14</td><td class="n">0</td><td class="n">14</td><td class="n">0</td><td class="n">14</td></tr>
+<tr><td class="n">9</td><td>U498</td><td class="n">57</td><td class="n">0.777</td><td class="n">3,523</td><td class="n">22</td><td class="n">13</td><td class="n">11</td><td class="n">2</td><td class="n">13</td><td class="n">1</td><td class="n">13</td></tr>
+<tr><td class="n">10</td><td>U536</td><td class="n">63</td><td class="n">0.766</td><td class="n">283</td><td class="n">17</td><td class="n">12</td><td class="n">11</td><td class="n">0</td><td class="n">11</td><td class="n">0</td><td class="n">10</td></tr>
+<tr><td class="n">11</td><td>U7965</td><td class="n">48</td><td class="n">0.766</td><td class="n">30</td><td class="n">21</td><td class="n">17</td><td class="n">0</td><td class="n">17</td><td class="n">17</td><td class="n">17</td><td class="n">17</td></tr>
+<tr><td class="n">12</td><td>U1970</td><td class="n">50</td><td class="n">0.765</td><td class="n">365</td><td class="n">16</td><td class="n">8</td><td class="n">6</td><td class="n">2</td><td class="n">8</td><td class="n">1</td><td class="n">8</td></tr>
+<tr><td class="n">13</td><td>U59</td><td class="n">65</td><td class="n">0.761</td><td class="n">1,393</td><td class="n">17</td><td class="n">9</td><td class="n">9</td><td class="n">0</td><td class="n">9</td><td class="n">0</td><td class="n">8</td></tr>
+<tr><td class="n">14</td><td>U10099</td><td class="n">58</td><td class="n">0.747</td><td class="n">143</td><td class="n">18</td><td class="n">15</td><td class="n">15</td><td class="n">0</td><td class="n">15</td><td class="n">0</td><td class="n">14</td></tr>
+<tr><td class="n">15</td><td>U3008</td><td class="n">51</td><td class="n">0.742</td><td class="n">339</td><td class="n">11</td><td class="n">8</td><td class="n">8</td><td class="n">0</td><td class="n">7</td><td class="n">0</td><td class="n">8</td></tr>
+<tr><td class="n">16</td><td>U3243</td><td class="n">65</td><td class="n">0.739</td><td class="n">146</td><td class="n">12</td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">7</td><td class="n">0</td><td class="n">6</td></tr>
+<tr><td class="n">17</td><td>U2625</td><td class="n">57</td><td class="n">0.738</td><td class="n">14</td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">1</td><td class="n">6</td><td class="n">1</td><td class="n">3</td></tr>
+<tr><td class="n">18</td><td>U2000</td><td class="n">58</td><td class="n">0.733</td><td class="n">577</td><td class="n">15</td><td class="n">11</td><td class="n">2</td><td class="n">7</td><td class="n">1</td><td class="n">0</td><td class="n">8</td></tr>
+<tr><td class="n">19</td><td>U5305</td><td class="n">50</td><td class="n">0.730</td><td class="n">59</td><td class="n">12</td><td class="n">10</td><td class="n">9</td><td class="n">1</td><td class="n">10</td><td class="n">0</td><td class="n">10</td></tr>
+<tr><td class="n">20</td><td>U6720</td><td class="n">57</td><td class="n">0.729</td><td class="n">383</td><td class="n">9</td><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n">1</td><td class="n">3</td></tr>
 </tbody></table></div>
-  <h2 id="all-v3-alerts">All v3 alerts</h2>
-  <details><summary>Show all 68 alerts</summary><div class="tbl tall" tabindex="0" role="region" aria-label="Table"><table><thead><tr><th class="n">Rank</th><th>User</th><th class="n">Day</th><th class="n">Score</th><th class="n">Logins</th><th class="n">Computers</th><th class="n">New computers</th><th class="n">New with 1–2 logins</th><th class="n">New to the network</th><th class="n">No earlier routine access</th></tr></thead><tbody>
-<tr><td class="n">1</td><td>U1444</td><td class="n">24</td><td class="n">0.781</td><td class="n">169</td><td class="n">25</td><td class="n">21</td><td class="n">16</td><td class="n">1</td><td class="n">17</td></tr>
-<tr><td class="n">2</td><td>U8824</td><td class="n">25</td><td class="n">0.764</td><td class="n">124</td><td class="n">31</td><td class="n">24</td><td class="n">24</td><td class="n">0</td><td class="n">20</td></tr>
-<tr><td class="n">3</td><td>U8693</td><td class="n">23</td><td class="n">0.750</td><td class="n">6,306</td><td class="n">38</td><td class="n">21</td><td class="n">1</td><td class="n">1</td><td class="n">20</td></tr>
-<tr><td class="n">4</td><td>U2486</td><td class="n">18</td><td class="n">0.745</td><td class="n">137</td><td class="n">8</td><td class="n">7</td><td class="n">4</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">5</td><td>U9226</td><td class="n">24</td><td class="n">0.736</td><td class="n">62</td><td class="n">14</td><td class="n">11</td><td class="n">4</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">6</td><td>U7965</td><td class="n">23</td><td class="n">0.731</td><td class="n">25</td><td class="n">13</td><td class="n">12</td><td class="n">12</td><td class="n">11</td><td class="n">12</td></tr>
-<tr><td class="n">7</td><td>U5088</td><td class="n">24</td><td class="n">0.730</td><td class="n">130</td><td class="n">8</td><td class="n">7</td><td class="n">5</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">8</td><td>U3993</td><td class="n">19</td><td class="n">0.729</td><td class="n">35</td><td class="n">13</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">9</td><td>U6647</td><td class="n">24</td><td class="n">0.727</td><td class="n">64</td><td class="n">9</td><td class="n">8</td><td class="n">1</td><td class="n">1</td><td class="n">2</td></tr>
-<tr><td class="n">10</td><td>U9778</td><td class="n">23</td><td class="n">0.720</td><td class="n">25</td><td class="n">7</td><td class="n">7</td><td class="n">5</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">11</td><td>U8254</td><td class="n">22</td><td class="n">0.719</td><td class="n">126</td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">2</td><td class="n">5</td></tr>
-<tr><td class="n">12</td><td>U8060</td><td class="n">22</td><td class="n">0.711</td><td class="n">11,050</td><td class="n">55</td><td class="n">44</td><td class="n">5</td><td class="n">4</td><td class="n">40</td></tr>
-<tr><td class="n">13</td><td>U4311</td><td class="n">21</td><td class="n">0.707</td><td class="n">61</td><td class="n">10</td><td class="n">7</td><td class="n">6</td><td class="n">3</td><td class="n">6</td></tr>
-<tr><td class="n">14</td><td>U1960</td><td class="n">21</td><td class="n">0.704</td><td class="n">223</td><td class="n">10</td><td class="n">9</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">15</td><td>U9866</td><td class="n">26</td><td class="n">0.702</td><td class="n">27</td><td class="n">8</td><td class="n">8</td><td class="n">7</td><td class="n">0</td><td class="n">1</td></tr>
-<tr><td class="n">16</td><td>U9378</td><td class="n">27</td><td class="n">0.694</td><td class="n">43</td><td class="n">7</td><td class="n">6</td><td class="n">4</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">17</td><td>U4346</td><td class="n">22</td><td class="n">0.687</td><td class="n">187</td><td class="n">11</td><td class="n">7</td><td class="n">3</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">18</td><td>U3168</td><td class="n">26</td><td class="n">0.686</td><td class="n">624</td><td class="n">14</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">19</td><td>U9901</td><td class="n">24</td><td class="n">0.685</td><td class="n">34</td><td class="n">8</td><td class="n">8</td><td class="n">6</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">20</td><td>U9831</td><td class="n">21</td><td class="n">0.682</td><td class="n">23</td><td class="n">7</td><td class="n">7</td><td class="n">6</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">21</td><td>U3993</td><td class="n">24</td><td class="n">0.680</td><td class="n">63</td><td class="n">15</td><td class="n">4</td><td class="n">2</td><td class="n">0</td><td class="n">4</td></tr>
-<tr><td class="n">22</td><td>U8077</td><td class="n">24</td><td class="n">0.676</td><td class="n">13</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">23</td><td>U7085</td><td class="n">25</td><td class="n">0.671</td><td class="n">45</td><td class="n">7</td><td class="n">5</td><td class="n">1</td><td class="n">0</td><td class="n">3</td></tr>
-<tr><td class="n">24</td><td>U6818</td><td class="n">23</td><td class="n">0.671</td><td class="n">773</td><td class="n">4</td><td class="n">3</td><td class="n">2</td><td class="n">2</td><td class="n">3</td></tr>
-<tr><td class="n">25</td><td>U5987</td><td class="n">18</td><td class="n">0.667</td><td class="n">240</td><td class="n">16</td><td class="n">5</td><td class="n">0</td><td class="n">5</td><td class="n">5</td></tr>
-<tr><td class="n">26</td><td>U7897</td><td class="n">24</td><td class="n">0.665</td><td class="n">327</td><td class="n">8</td><td class="n">7</td><td class="n">0</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">27</td><td>U4253</td><td class="n">25</td><td class="n">0.662</td><td class="n">145</td><td class="n">10</td><td class="n">5</td><td class="n">0</td><td class="n">2</td><td class="n">2</td></tr>
-<tr><td class="n">28</td><td>U9811</td><td class="n">24</td><td class="n">0.661</td><td class="n">857</td><td class="n">23</td><td class="n">12</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">29</td><td>U5065</td><td class="n">21</td><td class="n">0.660</td><td class="n">160</td><td class="n">13</td><td class="n">8</td><td class="n">3</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">30</td><td>U2010</td><td class="n">23</td><td class="n">0.660</td><td class="n">10</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">31</td><td>U9878</td><td class="n">23</td><td class="n">0.657</td><td class="n">63</td><td class="n">9</td><td class="n">9</td><td class="n">2</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">32</td><td>U7732</td><td class="n">23</td><td class="n">0.655</td><td class="n">49</td><td class="n">7</td><td class="n">6</td><td class="n">2</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">33</td><td>U2090</td><td class="n">21</td><td class="n">0.654</td><td class="n">168</td><td class="n">9</td><td class="n">4</td><td class="n">2</td><td class="n">3</td><td class="n">4</td></tr>
-<tr><td class="n">34</td><td>U5554</td><td class="n">18</td><td class="n">0.653</td><td class="n">588</td><td class="n">15</td><td class="n">9</td><td class="n">0</td><td class="n">6</td><td class="n">9</td></tr>
-<tr><td class="n">35</td><td>U7644</td><td class="n">21</td><td class="n">0.652</td><td class="n">140</td><td class="n">8</td><td class="n">7</td><td class="n">6</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">36</td><td>U9134</td><td class="n">23</td><td class="n">0.652</td><td class="n">9</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">37</td><td>U2626</td><td class="n">24</td><td class="n">0.651</td><td class="n">163</td><td class="n">6</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td class="n">5</td></tr>
-<tr><td class="n">38</td><td>U8141</td><td class="n">23</td><td class="n">0.651</td><td class="n">20</td><td class="n">9</td><td class="n">8</td><td class="n">6</td><td class="n">0</td><td class="n">3</td></tr>
-<tr><td class="n">39</td><td>U8287</td><td class="n">18</td><td class="n">0.650</td><td class="n">78</td><td class="n">5</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">40</td><td>U1861</td><td class="n">21</td><td class="n">0.650</td><td class="n">331</td><td class="n">13</td><td class="n">5</td><td class="n">0</td><td class="n">1</td><td class="n">5</td></tr>
-<tr><td class="n">41</td><td>U7482</td><td class="n">18</td><td class="n">0.648</td><td class="n">8</td><td class="n">5</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">42</td><td>U9819</td><td class="n">18</td><td class="n">0.648</td><td class="n">51</td><td class="n">4</td><td class="n">4</td><td class="n">1</td><td class="n">2</td><td class="n">2</td></tr>
-<tr><td class="n">43</td><td>U9872</td><td class="n">23</td><td class="n">0.647</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">1</td></tr>
-<tr><td class="n">44</td><td>U9301</td><td class="n">23</td><td class="n">0.646</td><td class="n">1,717</td><td class="n">7</td><td class="n">3</td><td class="n">1</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">45</td><td>U9874</td><td class="n">23</td><td class="n">0.645</td><td class="n">512</td><td class="n">4</td><td class="n">4</td><td class="n">1</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">46</td><td>U1930</td><td class="n">24</td><td class="n">0.645</td><td class="n">113</td><td class="n">5</td><td class="n">4</td><td class="n">1</td><td class="n">2</td><td class="n">3</td></tr>
-<tr><td class="n">47</td><td>U9882</td><td class="n">23</td><td class="n">0.644</td><td class="n">13</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">48</td><td>U8379</td><td class="n">21</td><td class="n">0.644</td><td class="n">33</td><td class="n">5</td><td class="n">3</td><td class="n">1</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">49</td><td>U650</td><td class="n">22</td><td class="n">0.643</td><td class="n">448</td><td class="n">6</td><td class="n">5</td><td class="n">4</td><td class="n">0</td><td class="n">1</td></tr>
-<tr><td class="n">50</td><td>U944</td><td class="n">22</td><td class="n">0.643</td><td class="n">1,026</td><td class="n">6</td><td class="n">4</td><td class="n">2</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">51</td><td>U7026</td><td class="n">24</td><td class="n">0.642</td><td class="n">32</td><td class="n">9</td><td class="n">6</td><td class="n">4</td><td class="n">1</td><td class="n">2</td></tr>
-<tr><td class="n">52</td><td>U9875</td><td class="n">23</td><td class="n">0.642</td><td class="n">10</td><td class="n">4</td><td class="n">4</td><td class="n">3</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">53</td><td>U5466</td><td class="n">21</td><td class="n">0.641</td><td class="n">154</td><td class="n">10</td><td class="n">3</td><td class="n">0</td><td class="n">2</td><td class="n">3</td></tr>
-<tr><td class="n">54</td><td>U8481</td><td class="n">23</td><td class="n">0.641</td><td class="n">881</td><td class="n">9</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">55</td><td>U2998</td><td class="n">21</td><td class="n">0.640</td><td class="n">88</td><td class="n">8</td><td class="n">7</td><td class="n">3</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">56</td><td>U5351</td><td class="n">24</td><td class="n">0.640</td><td class="n">21</td><td class="n">3</td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">57</td><td>U9860</td><td class="n">22</td><td class="n">0.640</td><td class="n">205</td><td class="n">8</td><td class="n">8</td><td class="n">3</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">58</td><td>U921</td><td class="n">24</td><td class="n">0.639</td><td class="n">651</td><td class="n">7</td><td class="n">5</td><td class="n">0</td><td class="n">0</td><td class="n">1</td></tr>
-<tr><td class="n">59</td><td>U4988</td><td class="n">22</td><td class="n">0.639</td><td class="n">499</td><td class="n">15</td><td class="n">2</td><td class="n">0</td><td class="n">2</td><td class="n">2</td></tr>
-<tr><td class="n">60</td><td>U9867</td><td class="n">25</td><td class="n">0.637</td><td class="n">11</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">61</td><td>U9867</td><td class="n">22</td><td class="n">0.636</td><td class="n">52</td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">62</td><td>U7401</td><td class="n">23</td><td class="n">0.636</td><td class="n">110</td><td class="n">8</td><td class="n">5</td><td class="n">2</td><td class="n">1</td><td class="n">1</td></tr>
-<tr><td class="n">63</td><td>U9702</td><td class="n">18</td><td class="n">0.636</td><td class="n">21</td><td class="n">8</td><td class="n">8</td><td class="n">7</td><td class="n">0</td><td class="n">0</td></tr>
-<tr><td class="n">64</td><td>U9870</td><td class="n">23</td><td class="n">0.635</td><td class="n">93</td><td class="n">7</td><td class="n">6</td><td class="n">0</td><td class="n">0</td><td class="n">2</td></tr>
-<tr><td class="n">65</td><td>U2220</td><td class="n">25</td><td class="n">0.634</td><td class="n">408</td><td class="n">20</td><td class="n">6</td><td class="n">2</td><td class="n">1</td><td class="n">4</td></tr>
-<tr><td class="n">66</td><td>U9505</td><td class="n">24</td><td class="n">0.634</td><td class="n">8,166</td><td class="n">15</td><td class="n">4</td><td class="n">0</td><td class="n">2</td><td class="n">4</td></tr>
-<tr><td class="n">67</td><td>U802</td><td class="n">23</td><td class="n">0.634</td><td class="n">320</td><td class="n">10</td><td class="n">4</td><td class="n">1</td><td class="n">1</td><td class="n">3</td></tr>
-<tr><td class="n">68</td><td>U1342</td><td class="n">25</td><td class="n">0.633</td><td class="n">220</td><td class="n">19</td><td class="n">7</td><td class="n">7</td><td class="n">1</td><td class="n">6</td></tr>
-</tbody></table></div></details>
-  <p class="small">"No earlier routine access" counts new computers that no <a href="model.html#definitions">routine account</a> had used on an earlier day. <code>new_foreign</code> is left out because of its <a href="model.html#new-foreign">known problem</a>. The <a href="../anomaly_detection/alerts_top0.1pct.csv">full alert file</a> still includes it. Do not rely on explanations in that file that say a computer "belongs to someone else".</p>
+  <p class="small">"Another likely owner" and "Unknown owner" do not include hubs and are estimates based on earlier logins. "No earlier routine access" counts new computers that no routine account had used on an earlier day.</p>
+  <h2 id="files-for-review">Files for review</h2>
+  <ul>
+    <li><a href="../alerts/alerts.csv">All alerts</a>, with their scores and main activity measures</li>
+    <li><a href="../alerts/alert_computers.csv">Computers used in each alert</a>, with login counts, first and last login times, and what was known about each computer before that day</li>
+    <li><a href="../alerts/case_log.csv">Case log</a>, with an open case for each alert and <b>50 randomly chosen user-days without alerts</b>. Half have fewer than two new computers. Reviewing this sample can help find missed attacks.</li>
+  </ul>
   <h2 id="how-to-use-these-alerts">How to use these alerts</h2>
-  <div class="callout"><b>An alert is a reason to investigate, not proof of an attack.</b> Before deciding what it means, an analyst should check the account, its usual activity, approved work, where the logins came from and other security logs. The data does not include all of this information, and no alerts have been formally triaged.</div>
+  <p>Analysts can mark each case as <b>Malicious</b>, <b>Harmless</b> or <b>Unclear</b>. Escalation is recorded separately. Before decisions are used for training, a Malicious decision needs a second reviewer. Confirmed malicious activity is removed from the training data, user history and reference data. Unclear activity is left out until there is a decision, and Harmless activity is kept. <b>Activity is never removed just because it is unusual.</b> A model trained on cleaned data needs a new alert limit and an independent test before use.</p>
+  <div class="callout"><b>An alert is a reason to investigate, not proof of an attack.</b> Before deciding what it means, an analyst should check the account, its usual activity, approved work, where the logins came from and other security logs. The data does not include all of this information. All cases are still open, and <b>none have been reviewed</b>.</div>
 </section>
 <nav class="pager" aria-label="Previous and next sections">
-<a class="prev" rel="prev" href="results.html"><small>← Previous</small>Detection results</a>
+<a class="prev" rel="prev" href="checks.html"><small>← Previous</small>Extra checks</a>
 <a class="next" rel="next" href="experiments.html"><small>Next →</small>Additional experiments</a>
 </nav>
 <footer>User and computer IDs were anonymised by LANL. Alerts and possible explanations are leads for review, not findings of wrongdoing. <a href="references.html">Data source and references</a></footer>

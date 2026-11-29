@@ -40,14 +40,16 @@
 <ol>
 <li><a href="model.html"><span class="num">10</span>Anomaly model</a></li>
 <li><a href="results.html"><span class="num">11</span>Detection results</a></li>
-<li><a href="alerts.html"><span class="num">12</span>Alerts in the original data</a></li>
-<li><a href="experiments.html"><span class="num">13</span>Additional experiments</a></li>
+<li><a href="final-test.html"><span class="num">12</span>Final test</a></li>
+<li><a href="checks.html"><span class="num">13</span>Extra checks</a></li>
+<li><a href="alerts.html"><span class="num">14</span>Alerts for review</a></li>
+<li><a href="experiments.html"><span class="num">15</span>Additional experiments</a></li>
 </ol>
 <p class="menu-group">Conclusions</p>
 <ol>
-<li><a href="limitations.html"><span class="num">14</span>Limitations</a></li>
-<li><a href="conclusion.html"><span class="num">15</span>Conclusion and next steps</a></li>
-<li><a href="references.html"><span class="num">16</span>Files and references</a></li>
+<li><a href="limitations.html"><span class="num">16</span>Limitations</a></li>
+<li><a href="conclusion.html"><span class="num">17</span>Conclusion and next steps</a></li>
+<li><a href="references.html"><span class="num">18</span>Files and references</a></li>
 </ol>
   </nav>
 </aside>
@@ -57,7 +59,7 @@
 <section class="page" id="time">
   <div class="eyebrow">3 · Activity over time</div>
   <h1>A weekly pattern with constant background activity</h1>
-  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered 0–27.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
+  <p class="notice"><b>Research prototype:</b> detection was tested with simulated attacks, and no account is confirmed as malicious. <b>Days are numbered from 0.</b> <a href="data.html#how-days-are-numbered">How days are numbered</a></p>
   <h2 id="daily-and-hourly-activity">Daily and hourly activity</h2>
   <div class="grid2">
     <div class="chart">
@@ -81,8 +83,8 @@
     <li><b>Short peaks:</b> there are about 27.7 logins per second on average. The busiest second has 1,025, at <code>time = 112928</code>.</li>
   </ul>
   <h2 id="detailed-charts">Detailed charts</h2>
-  <figure><a href="../features/f1_time.png"><img src="../features/f1_time.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per day, logins by hour, average logins for each weekday and hour, and the number of logins per second."></a><figcaption><b>Figure 1. Activity over time.</b> The heatmap shows the busiest periods around the middle of the assumed working week. In the logins-per-second chart, the last bar combines two values, so it is <b>not a real spike</b>. Seconds with more logins are not shown.</figcaption></figure>
-  <figure><a href="../exploration/temporal.png"><img src="../exploration/temporal.png" width="1680" height="480" loading="lazy" alt="Two bar charts showing total logins by day and by hour."></a><figcaption><b>Figure 2. Daily and hourly totals.</b> These are the totals from the first analysis. "Day 28" contains only the final second of data, with 25 logins. <b>It is not a full day.</b></figcaption></figure>
+  <figure><a href="../features/f1_time.png"><img src="../features/f1_time.png" width="1495" height="920" loading="lazy" alt="Four charts showing logins per day, logins by hour, average logins for each weekday and hour, and the number of logins per second."></a><figcaption><b>Figure 1. Activity over time.</b> The heatmap shows the busiest periods around the middle of the assumed working week. The logins-per-second chart has one bar for each value. Seconds with more than 107 logins are not shown.</figcaption></figure>
+  <figure><a href="../exploration/temporal.png"><img src="../exploration/temporal.png" width="1680" height="480" loading="lazy" alt="Two bar charts showing total logins by day and by hour."></a><figcaption><b>Figure 2. Daily and hourly totals.</b> These are the totals from the first analysis. The 25 logins in the final second are counted on day 27.</figcaption></figure>
 </section>
 <nav class="pager" aria-label="Previous and next sections">
 <a class="prev" rel="prev" href="data.html"><small>← Previous</small>Data and method</a>
