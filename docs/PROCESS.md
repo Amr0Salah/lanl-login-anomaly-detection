@@ -196,3 +196,21 @@ Some numbers in the report still need to be **updated by hand**, including those
 Git tracking was planned after this work was finished. The history uses **small commits with the final files**, and keeps code and saved results separate. This document is added in stages to explain how the work developed.
 
 Earlier versions were not recreated because the full set was not available. Some earlier report versions also contained claims that were later corrected. Commits are not backdated.
+
+## 7. Publishing the report
+
+**29 November 2026**
+
+**Goal:** make the report available as a website without putting the whole project on the site.
+
+**What was done**
+
+- **Publishing from the repo's main folder was considered.** It is simpler, but could also put unrelated project files on the site. GitHub Actions was used instead, so the files can be selected.
+- `build_site.py` collects the report pages and the files they link to. It stops if a file is missing, is outside `results/` or is a type that should not be published. It also adds a home page that opens the report.
+- The site has **40 files**: the home page, the 18 report files, and the 21 figures and CSV files that the report uses.
+- Relevant pull requests check that the site can be built, but **do not publish it**. The site is published only from `main`.
+
+**Limits**
+
+- GitHub does not have the data needed to run `build_report.py`, so it publishes the saved report pages. After results change, the report must be rebuilt and committed before it is published.
+- The site was tested on a local web server, using the same folder path as on GitHub Pages. When this section was written, **the live site had not been published or tested**.
