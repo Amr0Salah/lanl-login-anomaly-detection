@@ -1,0 +1,148 @@
+{
+ "main_model": "v3",
+ "settings": {
+  "v1": {
+   "ownership": "D strength"
+  },
+  "v2": {
+   "ownership": "D strength"
+  },
+  "v3": {
+   "ownership": "B foreign",
+   "gate": 2
+  },
+  "UEBA": {
+   "affinity_limit": 0.1
+  },
+  "Rule 1": {},
+  "Rule 2": {
+   "affinity_limit": 0.1
+  },
+  "LOF": {
+   "ownership": "B foreign",
+   "neighbours": 100
+  }
+ },
+ "features": {
+  "v1": [
+   "log_events",
+   "hours_active",
+   "night_share",
+   "hub_share",
+   "log_computers",
+   "log_new_computers",
+   "log_new_single_touch",
+   "log_owner_strength",
+   "log_new_to_network",
+   "computers_vs_own_avg",
+   "new_vs_own_avg"
+  ],
+  "v2": [
+   "log_events",
+   "hours_active",
+   "night_share",
+   "hub_share",
+   "dev_computers",
+   "dev_new_computers",
+   "dev_new_single_touch",
+   "dev_owner_strength",
+   "dev_new_to_network",
+   "computers_vs_own_avg",
+   "new_vs_own_avg"
+  ],
+  "v3": [
+   "log_events",
+   "hours_active",
+   "night_share",
+   "hub_share",
+   "dev_computers",
+   "dev_new_computers",
+   "dev_new_single_touch",
+   "dev_new_foreign",
+   "dev_new_to_network",
+   "dev_new_unmanaged",
+   "computers_vs_own_avg",
+   "new_vs_own_avg"
+  ],
+  "UEBA": [
+   "log_events",
+   "computers",
+   "new_computers",
+   "new_low_affinity_10",
+   "frac_off_hours",
+   "affinity_min",
+   "affinity_mean",
+   "rare_computers",
+   "z_events",
+   "z_computers",
+   "z_new",
+   "is_weekend"
+  ],
+  "Rule 1": [
+   "new_computers"
+  ],
+  "Rule 2": [
+   "new_low_affinity_10"
+  ],
+  "LOF": [
+   "log_events",
+   "hours_active",
+   "night_share",
+   "hub_share",
+   "dev_computers",
+   "dev_new_computers",
+   "dev_new_single_touch",
+   "dev_new_foreign",
+   "dev_new_to_network",
+   "dev_new_unmanaged",
+   "computers_vs_own_avg",
+   "new_vs_own_avg"
+  ]
+ },
+ "alert_limits": {
+  "v1": {
+   "0.1": 0.6759257241550177,
+   "0.5": 0.6082759470107733,
+   "1.0": 0.5796631541293826
+  },
+  "v2": {
+   "0.1": 0.63563690708054,
+   "0.5": 0.5699150385647141,
+   "1.0": 0.5435835679836352
+  },
+  "v3": {
+   "0.1": 0.6386846837297028,
+   "0.5": 0.5463322205839156,
+   "1.0": 0.5084938959145452
+  },
+  "UEBA": {
+   "0.1": 0.6789512408474289,
+   "0.5": 0.6271187025657868,
+   "1.0": 0.5996682791383724
+  },
+  "Rule 1": {
+   "0.1": 6.000000345573931,
+   "0.5": 3.000000916074814,
+   "1.0": 3.0000001616330416
+  },
+  "Rule 2": {
+   "0.1": 4.000000800428871,
+   "0.5": 2.0000008869837833,
+   "1.0": 2.000000231856498
+  },
+  "LOF": {
+   "0.1": 2.750495675067796,
+   "0.5": 2.088616652657,
+   "1.0": 1.8400352447773962
+  }
+ },
+ "scikit_learn": "1.9.1",
+ "numpy": "2.5.5",
+ "code_sha256": {
+  "src/detection_features.py": "5fd2e5fa4a90478090adaa1e5600309fc6951532c0a1c154f5f34e14b0fb8952",
+  "src/attack_simulation.py": "dcf5e2b8025e2fa2a426d79489895faaaaa5b3cc18bf75dbbf1a4aa64617d0d3",
+  "src/evaluate_detectors.py": "25b5e91e874557dacf5ba596575a22f813d969a0e74218c10e7575b7b83f1e91",
+  "src/lanl_common.py": "b5da9adacc4787d126a437aef4e5e35d29a4011212b111f9162dc6dc23d8de42",
+  "docs/EVALUATION_PLAN.md": "2f38ad6c18dfaf9d98f34dc8dd7805a9d46bd455654393dc04df2ff5044c77a4"
+ }
+}
