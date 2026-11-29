@@ -1,0 +1,83 @@
+{
+ "run_date": "2026-11-29",
+ "days": "numbered from 1 to 28",
+ "python": "3.14.0",
+ "packages": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.15.0"
+ },
+ "settings": {
+  "als_days": [
+   1,
+   14
+  ],
+  "user_normal_days": [
+   8,
+   14
+  ],
+  "fit_days": [
+   15,
+   21
+  ],
+  "test_days": [
+   22,
+   28
+  ],
+  "trees": 300,
+  "seed": 0,
+  "low_affinity": 0.05,
+  "alert_budget": 0.01,
+  "attacks_per_scenario": 300,
+  "features": [
+   "log_events",
+   "n_computers",
+   "n_new_computers",
+   "new_low_affinity",
+   "frac_off_hours",
+   "affinity_min",
+   "affinity_mean",
+   "rare_computers",
+   "z_events",
+   "z_computers",
+   "z_new",
+   "is_weekend"
+  ]
+ },
+ "results": {
+  "fit_user_days": 50037,
+  "test_user_days": 51023,
+  "attacks": {
+   "lateral movement": {
+    "UEBA model (Isolation Forest)": {
+     "auc": 0.9993427702094382,
+     "caught_top_1_percent": 0.9766666666666667
+    },
+    "rule: # new computers": {
+     "auc": 0.9993473046415499,
+     "caught_top_1_percent": 1.0
+    },
+    "rule: # new low-affinity computers": {
+     "auc": 0.9988433912294882,
+     "caught_top_1_percent": 0.9733333333333334
+    }
+   },
+   "stealthy takeover": {
+    "UEBA model (Isolation Forest)": {
+     "auc": 0.9253621959794702,
+     "caught_top_1_percent": 0.21
+    },
+    "rule: # new computers": {
+     "auc": 0.9538457241619515,
+     "caught_top_1_percent": 0.12666666666666668
+    },
+    "rule: # new low-affinity computers": {
+     "auc": 0.9206979739631594,
+     "caught_top_1_percent": 0.23
+    }
+   }
+  }
+ }
+}

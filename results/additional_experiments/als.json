@@ -1,0 +1,44 @@
+{
+ "run_date": "2026-11-29",
+ "days": "numbered from 1 to 28",
+ "python": "3.14.0",
+ "packages": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.15.0"
+ },
+ "settings": {
+  "train_days": [
+   1,
+   21
+  ],
+  "test_days": [
+   22,
+   28
+  ],
+  "factors": 64,
+  "regularisation": 0.1,
+  "alpha": 10.0,
+  "iterations": 12,
+  "seed": 0
+ },
+ "results": {
+  "train_pairs": 95435,
+  "new_test_pairs": 11258,
+  "tested_users": 4515,
+  "recall_at_10": {
+   "als": 0.3415655223067049,
+   "popularity": 0.2689794178216671
+  },
+  "auc_random_computers": {
+   "als": 0.7619137073286826,
+   "popularity": 0.7976143005965357
+  },
+  "auc_popularity_weighted_computers": {
+   "als": 0.6846094630675209,
+   "popularity": 0.48212411347623507
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{
+ "run_date": "2026-11-29",
+ "days": "numbered from 1 to 28",
+ "python": "3.14.0",
+ "packages": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "scikit-learn": "1.9.1",
+  "torch": "2.15.0"
+ },
+ "settings": {
+  "train_days": [
+   1,
+   21
+  ],
+  "test_days": [
+   22,
+   28
+  ],
+  "embedding": 64,
+  "hidden": 256,
+  "learning_rate": 0.002,
+  "epochs": 3,
+  "batch": 128,
+  "context": 64,
+  "max_windows_per_user": 64,
+  "max_test_per_user": 200,
+  "seed": 0,
+  "device": "mps"
+ },
+ "results": {
+  "logins_after_collapsing_repeats": 39599618,
+  "training_windows": 167692,
+  "test_predictions": 1129890,
+  "train_loss_by_epoch": [
+   1.9820598986372424,
+   0.8582376296060157,
+   0.7696491311379899
+  ],
+  "accuracy_top_1": {
+   "gru": 0.7078830682632823,
+   "frequency": 0.6065271840621653,
+   "markov": 0.6284532122596005
+  },
+  "accuracy_top_10": {
+   "gru": 0.9617883156767473,
+   "frequency": 0.9502270132490773,
+   "markov": 0.9538149731389781
+  },
+  "perplexity": 3.3568871368086586,
+  "seconds": 616.3259491920471
+ }
+}
