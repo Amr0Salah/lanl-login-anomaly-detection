@@ -2,30 +2,42 @@
 
 This project finds unusual account activity in **67 million login records** from Los Alamos National Laboratory (LANL). It compares users' daily activity with their own history and ranks unusual days for a security analyst to review. The main focus is **lateral movement**, where an attacker uses an account to move between computers.
 
-The chosen model is **v3 tuned**, an Isolation Forest that does not need attack labels.
+The main model is **v3**, an Isolation Forest that does not need attack labels. It was compared with six other detectors, including two simple rules, using a plan written before seeing the test results.
 
 > **This is a research prototype.** An alert means activity is unusual, not that it is an attack. The data has no attack labels, so the detection results come from **simulated attacks**. Performance on real attacks is unknown.
 
 ## Main results
 
-| Measure | v1 | v2 | **v3 (chosen)** |
+The final test ran once on **28 days that were not used to train the models or choose their settings**. These results are averages across nine types of simulated attack:
+
+| Detector | Average recall | 95% confidence interval | Real alerts per day |
 |---|---:|---:|---:|
-| Ordinary-user attacks caught in top 0.5% (about 34 alerts per day) | 80% | 82% | **93%** |
-| Routine-account attacks caught in top 0.5% | **100%** | 87% | 87% |
-| Routine-account alerts in the original data (68 highest-scoring user-days) | 11 | **0** | **0** |
+| **v3 (main model)** | **62.3%** | 61.8–62.7% | 23.6 |
+| **Rule 2:** new computers that do not fit the user's usual pattern | 61.5% | 61.1–61.9% | 20.5 |
+| v2 | 59.6% | 59.0–60.2% | 19.9 |
+| v1 | 58.7% | 58.2–59.1% | 21.2 |
+| UEBA | 54.3% | 53.8–54.8% | 18.9 |
+| Rule 1: new computers | 49.1% | 48.7–49.5% | 20.9 |
+| LOF (Local Outlier Factor) | 31.7% | 28.8–33.9% | 26.9 |
 
-**Routine accounts** normally use many computers each day. v3 was chosen using the same test period, so its results are likely optimistic. It also has a **known problem with the `new_foreign` feature** and gives low priority to days with fewer than two new computers. See the [full results and limitations](docs/DOCUMENTATION.md#7-chosen-model-v3-tuned-isolation-forest).
+Each detector uses its fixed 0.5% alert limit from validation data. UEBA stands for User and Entity Behaviour Analytics.
 
-The project also includes experiments with recommendations (ALS), next-computer prediction (GRU) and a second UEBA (User and Entity Behaviour Analytics) detector.
+- **v3 is only slightly better than Rule 2** (by 0.3–1.3 percentage points). It also creates more real alerts per day.
+- **Quiet attacks are usually missed.** No detector catches more than 14% of slow attacks, attacks using one new computer, or attacks that use familiar computers at night.
+- **The `new_foreign` problem is fixed.** Owners and other reference data now use only earlier days.
+- **U8060 is the highest priority for review.** It reached many new computers on days 11, 22 and 45. The cause is unknown, and no cases have been reviewed.
+
+See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). The project also includes experiments with recommendations (ALS) and next-computer prediction (GRU).
 
 ## Documentation
 
-**Start with the [full analysis report](https://amr0salah.github.io/lanl-login-anomaly-detection/).** It has 16 pages covering the main findings, with all the saved figures and a menu on the left. To read it offline, download the repo and open `results/reports/index.html` in a browser.
+**Start with the [full analysis report](https://amr0salah.github.io/lanl-login-anomaly-detection/).** It has 18 pages covering the main findings, with all the saved figures and a menu on the left. To read it offline, download the repo and open `results/reports/index.html` in a browser.
 
 | Document | Contents |
 |---|---|
 | [Project overview](docs/PROJECT_OVERVIEW.md) | Isolation Forest background, features, chosen measures and main results |
 | [Technical documentation](docs/DOCUMENTATION.md) | Data, methods, settings, full results and limitations |
+| [Test plan](docs/EVALUATION_PLAN.md) | Rules for choosing settings and running the final test, written in advance |
 | [Incident triage guide](docs/INCIDENT_TRIAGE.md) | Proposed process for reviewing alerts and using the results to improve the model |
 | [Project process](docs/PROCESS.md) | What was tried, what changed and why |
 | [Commit rules](CONTRIBUTING.md) | How changes are committed in this project |
@@ -49,6 +61,7 @@ The project also includes experiments with recommendations (ALS), next-computer 
 ├── docs/
 │   ├── PROJECT_OVERVIEW.md
 │   ├── DOCUMENTATION.md
+│   ├── EVALUATION_PLAN.md
 │   ├── INCIDENT_TRIAGE.md
 │   └── PROCESS.md
 ├── models/                       Trained models (not included in Git)
@@ -57,9 +70,12 @@ The project also includes experiments with recommendations (ALS), next-computer 
 │   ├── exploration/              Data analysis
 │   ├── features/                 Feature analysis
 │   ├── investigations/           Reviews of four accounts
-│   ├── anomaly_detection/        v1–v3 results and v3 alerts
+│   ├── anomaly_detection/        v1–v3 before and after the feature fix
+│   ├── evaluation/               Validation, final test and extra checks
+│   ├── alerts/                   Alerts, computers used and open cases
 │   ├── additional_experiments/   ALS, GRU and second UEBA results
 │   └── reports/                  Full HTML analysis report (start with index.html)
+├── tests/                        Automated tests
 └── src/
     ├── paths.py                  File and folder locations
     ├── load_lanl.py              Extract and load the data
@@ -68,7 +84,17 @@ The project also includes experiments with recommendations (ALS), next-computer 
     ├── analyze_lanl.py           Explore the data
     ├── eda_features.py           Analyse features
     ├── deepdive_users.py         Investigate accounts
-    ├── ml_anomaly.py             Compare v1–v3 and create v3 alerts
+    ├── prepare_evaluation_data.py  Prepare and check days 0–69
+    ├── detection_features.py     Calculate features using only earlier days
+    ├── attack_simulation.py      Simulate attacks
+    ├── evaluate_detectors.py     Choose settings and run the final test
+    ├── evaluate_checks.py        Run extra checks on validation data
+    ├── evaluate_extra_alerts.py  Test alerts for quiet attacks
+    ├── evaluate_gru.py           Test the GRU's surprise score
+    ├── ml_anomaly.py             Compare v1–v3 before and after the fix
+    ├── score_days.py             Save v3 and create alerts and open cases
+    ├── triage_log.py             Check decisions and clean training data
+    ├── experiment_results.py     Save experiment results
     ├── lanl_common.py            Shared code for the additional experiments
     ├── train_affinity.py         ALS recommendations
     ├── train_sequence.py         GRU next-computer prediction
@@ -92,28 +118,39 @@ Then follow the [data guide](data/README.md) to download the LANL file and put i
 
 ## Run the project
 
-> **Running these scripts overwrites saved results and models.** Back up anything you want to keep.
+> **Most of these scripts overwrite saved results and models.** Back up anything you want to keep. Existing evaluation settings, final test results and case logs are protected.
 
-**Main analysis and v1–v3 models:**
+**Explore the data:**
 
 ```zsh
 .venv/bin/python src/load_lanl.py
 .venv/bin/python src/analyze_lanl.py
 .venv/bin/python src/eda_features.py
 .venv/bin/python src/deepdive_users.py U4075 U5204 U4258 U8060
-.venv/bin/python src/ml_anomaly.py
 ```
 
-`ml_anomaly.py` saves the v1–v3 report and v3 alerts, but **does not save the trained models**. It trains them again each time it runs.
+**Prepare the evaluation data, run the tests and create alerts.** The [data guide](data/README.md) explains how to get the later days.
+
+```zsh
+.venv/bin/python src/prepare_evaluation_data.py
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python src/ml_anomaly.py
+.venv/bin/python src/score_days.py fit
+.venv/bin/python src/score_days.py score --first 42 --last 69
+```
+
+**The final test has already been run and should not be repeated as a new test.** See the [technical documentation](docs/DOCUMENTATION.md#10-how-to-reproduce-the-work) for the evaluation commands and how to check the results.
 
 **Additional experiments** (run `load_lanl.py` first):
 
 ```zsh
 .venv/bin/python src/preprocess_lanl.py
-.venv/bin/python src/train_affinity.py    # creates models/affinity_als.npz
-.venv/bin/python src/train_sequence.py    # creates models/next_computer_gru.pt (about 10 minutes)
-.venv/bin/python src/train_ueba.py        # creates models/ueba_detector.joblib and the top 20 list
+.venv/bin/python src/train_affinity.py
+.venv/bin/python src/train_sequence.py    # about 10 minutes
+.venv/bin/python src/train_ueba.py
 ```
+
+These three training scripts save their models, results and settings. Only load `.joblib` files from sources you trust, because loading one can run code.
 
 **Report** (needs the saved results and the `.parquet` file):
 
@@ -121,7 +158,7 @@ Then follow the [data guide](data/README.md) to download the LANL file and put i
 .venv/bin/python src/build_report.py
 ```
 
-This fills in the figures, most tables and some charts. **Numbers written in `src/report/content.html` need to be updated by hand**, including the ALS, GRU and second UEBA performance results.
+This fills in the figures, result tables, charts and main numbers. **Other numbers in `src/report/content.html` must be updated by hand.**
 
 When changes to `results/` reach `main`, GitHub Actions publishes the saved report. **It does not rebuild the report**, so run `build_report.py` and commit the updated pages first. To check the website files on your computer, run `.venv/bin/python src/build_site.py`. They are saved in `_site/`, which Git ignores.
 
