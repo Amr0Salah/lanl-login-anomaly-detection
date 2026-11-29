@@ -2,30 +2,33 @@
 
 This project uses login records to find unusual account behaviour that an analyst should review. Its main focus is **lateral movement**, where an attacker uses an account to move between computers.
 
-**The chosen model is v3 tuned, an Isolation Forest.** On simulated attacks against ordinary users, it caught **93% in the top 0.5% of user-days** (about 34 alerts per day). The data has no attack labels, so its performance on real attacks is unknown.
+**The main model is v3, an Isolation Forest.** In one final test on 28 days that were not used to train it or choose its settings, v3 caught **62.3%** of simulated attacks on average across nine attack types. A simple rule, Rule 2, caught 61.5% with fewer real alerts. Neither reliably finds quiet attacks. The data has no attack labels, so performance on real attacks is unknown.
 
 For full methods and results, see [DOCUMENTATION.md](DOCUMENTATION.md).
 
 ## Data
 
-The project uses one part of the Los Alamos National Laboratory (LANL) dataset [*User-Computer Authentication Associations in Time*](https://csr.lanl.gov/data/auth/). Each row is a **successful login** with three fields: `time`, `user` and `computer`.
+The exploration uses one part of the Los Alamos National Laboratory (LANL) dataset [*User-Computer Authentication Associations in Time*](https://csr.lanl.gov/data/auth/). Each row is a **successful login** with three fields: `time`, `user` and `computer`.
 
 | Logins | Users | Computers | User-computer pairs | Period |
 |---:|---:|---:|---:|---:|
 | 67,054,840 | 9,924 | 14,822 | 106,693 | 28 days |
 
-There are no missing values or exact duplicates. User and computer names are anonymised, and the real dates are withheld. The data has no failed logins, source computers or user roles.
+The evaluation adds later days, for a total of **161,171,071 logins over 70 days** (days 0–69). These days come from an undamaged section of a damaged download. All 27,295,559 logins that overlap part 00 match exactly.
+
+Part 00 has no missing values or exact duplicates. User and computer names are anonymised, and the real dates are withheld. The data has no failed logins, source computers or user roles.
 
 ## Approach
 
 1. **Explore the data** to understand normal activity.
 2. **Investigate four unusual accounts** in detail.
 3. **Combine logins into user-days**, where each row describes one user on one active day.
-4. **Compare three Isolation Forest versions** and choose one.
-5. **Test the models on simulated attacks** and check which accounts appear in the real alerts.
-6. **Explore other methods:** recommendations, next-login prediction and a second UEBA (User and Entity Behaviour Analytics) detector.
+4. **Compare v1–v3** and fix a problem with the `new_foreign` feature.
+5. **Write a test plan before analysing later days.** Choose settings for seven detectors using validation data.
+6. **Run one final test**, then use the saved v3 model to create alerts for review.
+7. **Run extra checks** and explore recommendations and next-computer prediction.
 
-The model comparison uses days 0–6 to build history, days 7–17 to fit the models and days 18–27 to test them.
+The evaluation uses days 0–6 to build history, 7–27 for training, 28–41 for validation and **42–69 for one final test**. Days 70–232 are kept for future tests.
 
 ## Background: Isolation Forest
 
@@ -86,7 +89,7 @@ Other model settings use scikit-learn's default values. The project **ranks user
 | Does not need features on the same scale | Does not know whether high or low values are suspicious |
 | Does not assume a particular data distribution | Does not explain its scores by itself, and may miss attacks that look normal |
 
-Isolation Forest suits this project because the data has **no attack labels and tens of thousands of user-days**. Other anomaly detection algorithms were not tested, so the project does not show that it is the best choice.
+Isolation Forest suits this project because the data has **no attack labels and tens of thousands of user-days**. The final test also includes Local Outlier Factor (LOF), another anomaly detection algorithm. v3 caught 62.3% of attacks on average and LOF caught 31.7%. This does not show that Isolation Forest is the best choice in every case.
 
 ## Generated features
 
@@ -107,16 +110,16 @@ These six measurements are used to create model features 5–12 below:
 | `computers` | Different computers used | Broad access can be a sign of lateral movement |
 | `new_computers` | Computers the user had not used on an earlier day (not counted on day 0) | Attackers may reach computers the account does not normally use |
 | `new_single_touch` | New computers with only 1–2 logins that day | Brief access to many computers may suggest someone exploring the network |
-| `new_foreign` | New non-hub computers linked to another user or with no known owner* | Intended to show access to other users' computers |
+| `new_foreign` | New non-hub computers with another likely owner | May show access to computers mostly used by someone else |
 | `new_to_network` | Computers new to the user that also first appear in the file that day | Helps separate newly seen computers from existing ones |
 | `new_unmanaged` | New computers that no routine account had used on an earlier day | May show access outside usual IT activity |
 
-- A **hub** has at least 100 users in days 0–17.
-- A computer's **owner** is estimated as the user with the most logins to it in days 0–17.
-- A **routine account** uses a median of at least 20 computers per active day in days 7–17. There are 15. Their IT role is inferred, not confirmed.
+- A **hub** had at least 100 users on earlier days.
+- A computer's **likely owner** made more than 50% of its earlier logins. It must have at least 10 earlier logins in total. Otherwise, its owner is unknown. This is an estimate.
+- A **routine account** used a median of at least 20 computers per active day, with at least 5 earlier active days. Its IT role is not confirmed.
 - **"Unmanaged"** does not show whether IT actually manages the computer.
 
-\* `new_foreign` has a known problem, described in [Limitations](#limitations).
+**User history and reference data use only earlier days.** The old `new_foreign` feature did not. Its fix is explained in the [technical documentation](DOCUMENTATION.md#76-the-new_foreign-fix).
 
 ### Step 2: Compare with the user's history
 
@@ -153,11 +156,11 @@ Both values show a clear increase, but **this alone does not prove an attack**.
 | 11 | `computers_vs_own_avg` | Ratio | `computers` compared with the user's average |
 | 12 | `new_vs_own_avg` | Ratio | `new_computers` compared with the user's average |
 
-**Features should be reviewed together.** Several overlap, so they are not separate pieces of evidence. For example, one new computer can affect features 5–12. The effect of each feature was not tested separately. v3 also uses the original `new_computers` count for its two-computer rule, but **that count is not one of the 12 features**.
+**Features should be reviewed together.** Several overlap, so they are not separate pieces of evidence. For example, one new computer can affect features 5–12. In validation, removing the likely-owner feature lowered v3's average recall by 4.8 percentage points. This was the largest drop. v3 also uses the original `new_computers` count for its two-computer rule, but **that count is not one of the 12 features**.
 
 ### Features in other parts of the project
 
-**Second UEBA detector:** this experiment uses a different set of 12 features.
+**Second UEBA detector (original experiment):** this experiment uses a different set of 12 features.
 
 | Group | Features | What they measure |
 |---|---|---|
@@ -167,23 +170,25 @@ Both values show a clear increase, but **this alone does not prove an attack**.
 | Time | `frac_off_hours`, `is_weekend` | Share of logins before 07:00 or from 19:00, and whether it is a weekend. Both use an assumed start date. |
 | User's normal | `z_events`, `z_computers`, `z_new` | Changes in `log_events`, `n_computers` and `n_new_computers` from the user's activity on days 8–14 |
 
-This experiment numbers days from 1 to 28, so its day 8 is day 7 in the v1–v3 comparison.
+This experiment numbers days from 1 to 28, so its day 8 is day 7 elsewhere. The final test uses an updated version. Its user history and reference data use only earlier days, with an affinity limit of 0.10.
 
-**Added time columns:** `timestamp`, `hour` and `day_of_week` are added to each login in the Parquet file used by the additional experiments. They use a made-up start date of 2024-01-01. Only the second UEBA detector uses `hour` and `day_of_week` to calculate features. **v3 does not use any of these columns.**
+**Added time columns:** `timestamp`, `hour` and `day_of_week` are added to each login in the Parquet file used by the additional experiments. They use a made-up start date of 2024-01-01. Only the original second UEBA experiment uses `hour` and `day_of_week` to calculate features. **v3 does not use any of these columns.**
 
 **Exploratory features:** 13 features per user, such as `active_days`, `top_computer_share` and `burstiness`, were used to understand the data. **They are not used to train any model.** They are described in the [feature analysis](../results/features/features_report.md).
 
 ## Chosen model
 
-The project compared three Isolation Forest versions:
+The plan compared three Isolation Forest versions:
 
-| Version | Approach |
-|---|---|
-| v1 global | Mainly uses access counts that are not adjusted for each user's history |
-| v2 personal | Mainly compares access with each user's own history |
-| **v3 tuned** | Builds on v2, adds a feature, and gives low priority to days with fewer than two new computers |
+| Version | Approach | Validation | Final test |
+|---|---|---:|---:|
+| v1 | Mainly uses access counts that are not adjusted for each user's history | 58.0% | 58.7% |
+| v2 | Mainly compares access with each user's own history | 58.0% | 59.6% |
+| **v3** | Builds on v2, adds a feature, and gives low priority to days with fewer than two new computers | **61.7%** | **62.3%** |
 
-v3 was chosen because it caught more simulated attacks on ordinary users and had no routine-account alerts in its top 0.1% of the original data. The trade-off is that v3 caught fewer simulated attacks on these accounts than v1.
+These are average recalls across nine attack types, using the 0.5% validation alert limits. The ownership features are different too: v1 and v2 use owner strength, and v3 uses `new_foreign`.
+
+v3 was chosen using rules written before seeing the validation results. **It did not get an advantage for being the original choice.**
 
 ## Chosen measures
 
@@ -193,12 +198,13 @@ No single measure shows whether a detector is useful, so the project uses severa
 
 | Measure | What it means | Why it was chosen |
 |---|---|---|
-| **Recall at an alert limit** (main measure) | Percentage of simulated attacks found in the top 0.1%, 0.5% or 1% of user-days | Analysts can review only a limited number of alerts |
+| **Average recall at the 0.5% alert limit** (main measure) | Percentage of attacks caught for each of nine types, then averaged. Each detector uses a fixed limit from its highest-scoring 0.5% of real user-days in validation. | It combines different attack types and considers how many alerts analysts can review |
 | **Recall by attack type** | Recall for each attack size or scenario, and for ordinary or routine accounts | An overall result can hide weak areas |
-| **Alerts per day** | Average number of alerts at each limit: about 7, 34 or 67 for v1–v3 | Shows the review workload |
+| **95% confidence interval** | A range that shows uncertainty, based on resampling accounts with all their attacks | Allows for repeated attacks on the same accounts |
+| **Real alerts per day** | Average and highest number of alerts on real data without simulated attacks | Shows the review workload |
 | **ROC-AUC** | Chance that a random simulated attack scores above a random unchanged user-day (ties count as half): 0.5 is random and 1 is perfect | Compares rankings across all limits. It can look very high even when small alert limits miss attacks. |
 | **Alert variety and focus** | Number of users flagged, repeated alerts, routine-account alerts, and alerts with little new access | Shows whether a few accounts fill the list. This is not a false-positive rate. |
-| **Simple-rule comparison** (second UEBA detector only) | Results from counting new computers, with or without a low-affinity condition | Shows whether the model adds value over a simpler method |
+| **Comparison with simple rules and LOF** | Results on the same attacks for Rule 1 (count new computers), Rule 2 (count new low-affinity computers) and LOF | Shows whether the model adds value over other methods |
 
 In the recommendation experiment, ROC-AUC instead compares actual new user-computer pairs with simulated ones.
 
@@ -215,67 +221,80 @@ In the recommendation experiment, ROC-AUC instead compares actual new user-compu
 
 ## Main results
 
-### Model comparison
+### Final test
 
-The detection results use 115 simulated attacks. The last row uses the original data without them.
+Each detector uses its 0.5% validation alert limit. The results are averaged across nine types of simulated attack on days 42–69:
 
-| Measure | v1 | v2 | **v3** |
-|---|---:|---:|---:|
-| Ordinary-user attacks caught in top 0.5% | 80% | 82% | **93%** |
-| Ordinary-user attacks caught in top 1% | 92% | 92% | **99%** |
-| 3-computer attacks caught in top 0.5% | 20% | 28% | **72%** |
-| Routine-account attacks caught in top 0.5% | **100%** | 87% | 87% |
-| ROC-AUC | 0.998 | 0.998 | **0.999** |
-| Routine-account alerts among the 68 highest-scoring user-days (top 0.1%) | 11 | **0** | **0** |
+| Detector | Average recall | 95% confidence interval | Validation | Real alerts per day |
+|---|---:|---:|---:|---:|
+| **v3 (main model)** | **62.3%** | 61.8–62.7% | 61.7% | 23.6 |
+| Rule 2: count new low-affinity computers | 61.5% | 61.1–61.9% | 62.2% | 20.5 |
+| v2 | 59.6% | 59.0–60.2% | 58.0% | 19.9 |
+| v1 | 58.7% | 58.2–59.1% | 58.0% | 21.2 |
+| UEBA | 54.3% | 53.8–54.8% | 55.2% | 18.9 |
+| Rule 1: count new computers | 49.1% | 48.7–49.5% | 49.8% | 20.9 |
+| LOF | 31.7% | 28.8–33.9% | 30.4% | 26.9 |
 
-ROC-AUC is almost the same for all three versions, but **recall at small alert limits shows clear differences**. At the strictest limit, the top 0.1%, v3 caught 48% of ordinary-user attacks and none of the 3-computer attacks. That limit allows about 67 alerts for 115 attacks, so even a perfect model could catch only about 58% of all attacks.
+- **v3 and Rule 2 are close.** The 95% confidence interval for v3's lead is **0.3–1.3 percentage points**, but v3 creates more real alerts. Rule 2 is also easier to understand.
+- **Larger attacks are usually caught.** v3 catches 98% of attacks using three new computers, and nearly all attacks using at least five.
+- **Quiet attacks are usually missed.** No detector catches more than 14% of slow attacks, attacks using one new computer, or attacks that use familiar computers at night.
+
+### Effect of the `new_foreign` fix
+
+The fixed feature works in the same way during training and testing. On days 18–27, across five sets of attacks at the 0.5% limit, average recall for ordinary users rises from 82.8% to 88.2% for v1, 81.2% to 88.2% for v2 and **91.4% to 93.6% for v3**. This is not an independent test.
 
 ### Account findings
 
-**U8060 is the highest priority for review.** On day 11, it reached 71 new computers in 189 minutes and did not use 70 of them again. It reached another 44 on day 22. The other three accounts (U5204, U4258 and U4075) show patterns that could be IT work or scheduled jobs. The data cannot confirm any of these explanations.
+**U8060 is the highest priority for review.** It reached 71 new computers on day 11 and 44 on day 22. In the final test period, v3 flagged it on days 45, 46 and 49. On day 45, **90 of its 103 computers were new to it**. This does not prove an attack. The other three accounts (U5204, U4258 and U4075) could be doing IT work or running scheduled jobs, but this is not confirmed.
 
-v3 flagged U8060 on day 22, which is in the test period. Its higher-scoring day 11 is in the training period, so that result is not an independent test.
+The saved v3 model creates **661 alerts from 579 users** on days 42–69. Each alert has an open case, with login times and the computers used. The case log also includes 50 random user-days without alerts. **No cases have been reviewed.**
 
-### Additional experiments
+### Extra checks and additional experiments
 
-| Experiment | Result | Conclusion |
+| Experiment | Result | What it means |
 |---|---|---|
-| **Recommendation (ALS)** | Recall@10 of 0.342, vs 0.269 for popularity | Better recommendations, but mixed results for separating actual and simulated access |
-| **Next login (GRU)** | Top-1 accuracy of 70.8%, vs 62.8% for the best simple method. Top-10: 96.2% vs 95.4%. GRU perplexity: 3.4. | Better first prediction. Not tested for attack detection. |
-| **Second UEBA detector** | Caught 97.7% of lateral-movement attacks and 21.0% of stealthy takeovers in the top 1% | Did not consistently beat simple rules, whose best results were 100% and 23.0% |
+| **Extra alerts for quiet attacks** | In validation, adding a separate forest to v3 raised average recall from 61.7% to 70.0%, but doubled the number of alerts. v3 with a 1% limit caught 67.3%, with about the same number of alerts. | Promising, but needs an independent test |
+| **GRU surprise score** | In validation, it caught 16.2% on average (v3: 61.7%, Rule 2: 62.2%). Adding 0.5% extra alerts to v3 raised the average to 68.2%, and doubled the number of alerts. | Useful for slow attacks, but the separate forest does better on average |
+| **Separate routine-account detectors** | No detector was clearly better than v3. Only 12 accounts were tested. | There are too few accounts to be sure |
+| **Recommendations (ALS)** | Recall@10 was 0.342, compared with 0.269 for popularity | Better recommendations, but mixed results for separating real and simulated access |
+| **Next-computer prediction (GRU)** | Top-1 accuracy was 70.8%, compared with 62.8% for the best simple method. Top-10 accuracy was 96.2%, compared with 95.4%. | Better first predictions than simple methods |
+| **Second UEBA detector (original test)** | It did not consistently beat simple rules | Use the final test to compare UEBA with other detectors |
 
-ALS (alternating least squares) learns which computers suit each user. The GRU (gated recurrent unit) is a neural network that learns from sequences. **The second UEBA scores cannot be compared directly with v3**, because the tests use different attacks and time periods.
+ALS (alternating least squares) learns which computers suit each user. The GRU (gated recurrent unit) is a neural network that learns from sequences.
 
 ## Limitations
 
-- **The detection scores come from simulated attacks.** The results do not show how well the models detect real attacks.
-- **The results are likely optimistic.** v3 was chosen using the test period, and the second UEBA detector was changed after its test results were seen. Neither final version has been tested on untouched data.
-- **One v3 feature needs fixing.** In the test period, `new_foreign` counts every new non-hub computer as belonging to someone else, even when its owner is unknown. The effect on v3's results has not been measured.
-- **v3 has blind spots.** It gives low priority to attacks that reach fewer than two new computers, and is weaker than v1 on routine accounts.
-- **v1–v3 were not compared with simple rules.**
-- **Clock times and weekdays are assumed**, because the real dates are withheld.
+- **All detection scores come from simulated attacks.** Performance on real attacks is unknown.
+- **The average depends on the nine chosen attack types.** A different mix could change which detector does best.
+- **v3 is only slightly better than Rule 2** and creates more real alerts.
+- **v3 has blind spots.** It usually misses slow attacks, attacks using one new computer, and attacks that use familiar computers at night.
+- **Only 13 routine accounts were attacked in the final test.** Their roles are not confirmed.
+- **Likely owners are estimates.** They are not based on ownership records.
+- **Days 42–69 are no longer independent.** Any changes based on their results need a new test on data from day 70 onwards.
+- **The data covers one network.** Real dates, weekdays and clock times are unknown.
 
 ## Conclusion and next steps
 
-The project produced a working way to rank unusual user-days, and v3 best fits its goals among v1–v3. **It is a research prototype, not a proven attack detector.** An alert should start an investigation, not be treated as proof of an attack.
+The project has a fixed feature, a fair comparison and one independent test using simulated attacks. v3 is slightly better than a simple rule, but **it is a research prototype, not a proven attack detector**. An alert should start an investigation, not be treated as proof of an attack.
 
 The priorities are to:
 
-1. Fix `new_foreign` and retrain v3.
-2. Choose settings on separate validation data, then test once on untouched data.
-3. Compare every detector and simple rule on the same attacks.
-4. Test on data with real attack labels and matching logins.
-5. Improve detection for routine and privileged accounts.
+1. Ask analysts to review the open cases, starting with U8060.
+2. Test with real attack labels and matching login records.
+3. Plan a new version that can find quieter attacks, then test it once on data from day 70 onwards.
+4. Keep comparing it with Rule 2 on the same attacks.
+5. Complete the remaining work before live use.
 
 ## Where to find more
 
 - [INCIDENT_TRIAGE.md](INCIDENT_TRIAGE.md): how the model could support incident triage
 - [DOCUMENTATION.md](DOCUMENTATION.md): full process, feature definitions, settings and instructions for reproducing the work
-- [Model report](../results/anomaly_detection/ml_report.md): detailed v1–v3 results
-- [v3 alerts](../results/anomaly_detection/alerts_top0.1pct.csv): all 68 user-days flagged in the top 0.1%
+- [Test plan](EVALUATION_PLAN.md) and [evaluation results](../results/evaluation/)
+- [Alerts and open cases](../results/alerts/) for days 42–69
+- [Fix comparison](../results/anomaly_detection/ml_report.md): v1–v3 before and after the `new_foreign` fix
 - [Data analysis](../results/exploration/report.md) and [feature analysis](../results/features/features_report.md)
 
 ## References
 
 - **Data:** A. D. Kent, "User-Computer Authentication Associations in Time," Los Alamos National Laboratory, 2014. [doi:10.11578/1160076](https://doi.org/10.11578/1160076)
-- **Isolation Forest:** F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," *IEEE International Conference on Data Mining (ICDM)*, 2008.
+- **Isolation Forest:** F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," *2008 Eighth IEEE International Conference on Data Mining (ICDM)*, pp. 413–422. [doi:10.1109/ICDM.2008.17](https://doi.org/10.1109/ICDM.2008.17)

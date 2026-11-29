@@ -4,11 +4,11 @@ This guide explains how the project's anomaly detector could support security al
 
 **The model finds unusual activity. Analysts decide what it means.** An alert is a reason to investigate, not proof of an attack.
 
-> **Status: proposed process.** The project can score past user-days and create a ranked alert file. It does not have live monitoring, case management, automated response or retraining based on analyst decisions. See [what is needed before live use](#8-what-is-needed-before-live-use).
+> **Status: proposed process.** The project can score past days, create alerts with supporting details, and start a case log. It can also use reviewed decisions to clean training data. It does not have live monitoring, full case management or automated response, and **no cases have been reviewed**. See [what is needed before live use](#8-what-is-needed-before-live-use).
 
 For the model and its results, see [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md). For technical details, see [DOCUMENTATION.md](DOCUMENTATION.md).
 
-Days are numbered **0–27**, as in the v3 model.
+Days are numbered from **0**. Except in the U8060 example, the alert results below cover the final test period (days 42–69).
 
 ## 1. The model's role
 
@@ -70,32 +70,34 @@ One person may have several roles. If an account may be compromised, **do not us
 
 Every user-day gets a score, so there is **no natural line between normal and unusual**. The organisation needs to set an alert limit based on its risks and how many alerts the team can review.
 
-### Results for different limits
+### Results from the final test
 
-| v3 alert limit | Average alerts per day | Simulated attacks on ordinary users caught | Simulated attacks on routine accounts caught |
-|---|---:|---:|---:|
-| Top 0.1% | About 7 | 48% | 27% |
-| Top 0.5% | About 34 | 93% | 87% |
-| Top 1% | About 67 | 99% | 93% |
+These results use fixed limits set on validation data. Recall is averaged across nine types of simulated attack.
 
-**Routine accounts** normally use many computers each day. There were 100 simulated attacks on ordinary users and 15 on routine accounts. The top 0.1% has about 67 places for these 115 attacks, so even a perfect model could catch only about 58% overall.
+| v3 validation limit | Average recall in the final test |
+|---|---:|
+| Top 0.1% | 45.8% |
+| **Top 0.5%** | **62.3%** |
+| Top 1% | 67.2% |
 
-**These are not real-world detection rates.** The attacks were simulated, and v3 was chosen using the same test period. The results are likely optimistic.
+At the 0.5% limit, v3 creates **23.6 real alerts per day** on average. Rule 2, which counts new low-affinity computers, catches 61.5% and creates 20.5 alerts per day.
+
+**These are not real-world detection rates.** Performance on real attacks is unknown. Recall also depends on the type of attack: v3 catches nearly all bursts of at least five new computers, but **only 8% of slow attacks and 3% of attacks using one new computer**. It catches 1% of attacks that use familiar computers at night.
 
 ### Plan for busy days
 
-These limits use scores from the whole 10-day test period. In the original data, the top 0.1% produced **68 alerts, ranging from 0 to 18 per day**, even though the average was about 7. Staffing plans should allow for busy days.
+With the fixed 0.5% limit, v3 created **661 alerts over 28 days, with 0–72 per day**. Staffing plans should allow for busy days.
 
 For live use:
 
-1. Set a **fixed score limit** using validation data from before live use.
+1. Use a **fixed score limit** chosen on validation data. The saved model has one.
 2. Run the model without sending alerts to analysts (*shadow mode*) to check the number of alerts. Have a small group review a sample to check their quality.
 3. Review the highest-priority alerts first, and **track any alerts left unreviewed**.
 4. Set a new limit after each retraining. **Scores from different model versions may not be comparable.**
 
 ### Cover activity that v3 gives low priority
 
-v3 puts user-days with **fewer than two new computers** below all others. It can therefore miss unusual activity on familiar computers, including at unusual hours. v3 is also weaker than v1 on simulated attacks against routine accounts: at the top 0.5%, v3 caught 87% and v1 caught 100%.
+v3 puts user-days with **fewer than two new computers** below all others. It can therefore miss unusual activity on familiar computers, including at unusual hours. In validation, adding a separate forest for these days raised average recall from 61.7% to 70.0%, but **doubled the number of alerts**. It needs an independent test before use. Only 13 routine accounts were attacked in the final test, so those results are uncertain.
 
 If the organisation wants these cases reviewed, it should add and test **separate alert paths**, such as:
 
@@ -108,7 +110,11 @@ These paths may increase the number of alerts. Each one needs its own alert limi
 
 ## 4. Give analysts the right information
 
-The current [v3 alert file](../results/anomaly_detection/alerts_top0.1pct.csv) includes the user, day, score, activity counts, model features and a short "why" explanation.
+`score_days.py` creates three files:
+
+- [alerts.csv](../results/alerts/alerts.csv): the user, day, score and main activity measures
+- [alert_computers.csv](../results/alerts/alert_computers.csv): each computer used, its login count, its first and last login times, and what was known about it before that day
+- [case_log.csv](../results/alerts/case_log.csv): one open case for each alert, plus 50 random user-days without alerts
 
 | Alert information | How it helps | What to keep in mind |
 |---|---|---|
@@ -118,14 +124,14 @@ The current [v3 alert file](../results/anomaly_detection/alerts_top0.1pct.csv) i
 | `new_single_touch` | Counts new computers with 1–2 logins | This can also happen during normal IT work |
 | `new_to_network` | Counts new computers that also first appear in the file that day | They may have existed before the data starts |
 | `new_unmanaged` | Counts new computers that no routine account had used on an earlier day | It does not show whether IT manages the computer |
-| `new_foreign` | Intended to count new computers linked to another user | **Do not use it as ownership evidence until it is fixed.** In v3's test period, it counts every new non-hub computer, even if the owner is unknown. |
-| `why` | Lists three features that are high compared with the training data | It does not explain how the model calculated the score. Ignore claims that a computer "belongs to someone else". |
+| `new_foreign` | Counts new non-hub computers with another likely owner | This is an estimate based on earlier logins, not proof of ownership |
+| `new_unknown_owner` | Counts new non-hub computers without enough earlier evidence to identify an owner | Unknown does not mean suspicious or safe |
 
-A **hub** is a computer with at least 100 users in days 0–17.
+A **hub** is a computer with at least 100 users on earlier days.
 
 ### Information to add to each alert
 
-The file **does not list the computers used or the time of each login**. Both can be found in the login data and should be added to each alert.
+The alert files show the first and last login times for each computer, but **not every login**. Analysts may also need the full login history and these other sources:
 
 | Source | What to check |
 |---|---|
@@ -218,26 +224,22 @@ This example uses real project data, but **the case has not been investigated us
 
 ### What the data shows
 
-| Evidence | Day 11 | Day 22 |
-|---|---:|---:|
-| Logins | 5,452 | 11,050 |
-| Computers used | 81 | 55 |
-| New computers | 71 | 44 |
-| New computers used again on a later day in the data | 1 | 2 |
-| Model period | Training | Test |
+| Evidence | Day 11 | Day 22 | Day 45 |
+|---|---:|---:|---:|
+| Logins | 5,452 | 11,050 | 57,327 |
+| Computers used | 81 | 55 | 103 |
+| New computers | 71 | 44 | 90 |
+| Period | Training | Training | Final test |
 
-- On day 11, U8060 reached the 71 new computers in **189 minutes**.
-- On day 22, the new computers had a median of **104.5 logins each** that day.
-- Day 22 is in v3's alert file. It has a score of **0.711** and ranks **12th of 68** alerts.
-- Day 11 has the highest score across days 7–27, but **it is in the training period**. It should be reviewed, but it is not an independent test result.
-- Of the 44 new computers on day 22, 40 had not been used by a routine account on an earlier day. The other four had. **This does not show whether IT manages any of them.**
-
-The day 22 alert says that all 44 new computers are "foreign". Because of the known `new_foreign` problem, **this does not show that they belong to other people**.
+- On day 11, U8060 reached the 71 new computers in **189 minutes**. It did not use 70 of them again by day 27.
+- On day 22, its new computers had a median of **104.5 logins each**. By day 27, it had used two of them again.
+- On **day 45**, v3 gives it a score of **0.793**, the **fourth-highest of 661 alerts**. It also has alerts on **days 46 and 49**. Of its 90 new computers on day 45, 79 had another likely owner and 11 had an unknown owner. **These are estimates and do not prove that the access was unauthorised.**
+- Days 11 and 22 were used to train the saved v3 model. They need review, but they **are not independent test results**. The case log covers only days 42–69, so **cases for days 11 and 22 must be added**.
 
 ### How triage could begin
 
 1. **Set an initial priority.** Start at **Medium**, because there is unexplained access to many new computers but no other evidence of an attack. Raise it to **High** if the account is privileged or an important system is involved. Raise it further if other evidence supports this.
-2. **Review both days together.** List the computers used, and check the order and timing of the logins.
+2. **Review days 11, 22, 45, 46 and 49 together.** List the computers used, and check the order and timing of the logins.
 3. **Identify the account.** Find its owner, purpose and permissions.
 4. **Check approved work.** Compare the activity with maintenance, deployment and inventory records.
 5. **Check the source.** Find where the logins came from. C137 is U8060's most-used computer, but the data only shows logins **to** it. **It cannot be assumed to be the source.**
@@ -280,9 +282,11 @@ Harmless decisions should apply to the **specific activity**, not make the accou
 
 **Removing only the training row is not enough.** v3 compares each day with the user's earlier activity. If malicious activity stays in that history, later attacks could look less unusual. It can also affect **reference data**: the records used to identify computer owners, hubs, routine accounts, and when computers were first used.
 
+[triage_log.py](../src/triage_log.py) follows these rules when creating a cleaned copy. It **stops if the case log has problems**, such as a Malicious decision without a different second reviewer. It keeps Open cases, even if their scores are high. The log does not record exact start and end times, so whole user-days are removed. The original data does not change. Models trained on this copy are saved separately and **cannot replace v3 without a new limit and an independent test**.
+
 Keep the original records securely for investigations and audits. Make these changes in a separate, **versioned copy** used for training. Then recalculate the features and retrain the model.
 
-Before training on past data, **score and review that period too**. For example, v3's training period includes unusual activity by U8060 on day 11. Do not remove it just because its score is high: **scores are not confirmed labels**.
+Before training on past data, **score and review that period too**. For example, the saved v3 model's training period includes unusual activity by U8060 on days 11 and 22. Do not remove it just because its score is high: **scores are not confirmed labels**.
 
 ### Look for missed attacks
 
@@ -316,23 +320,25 @@ Do not retrain automatically after every decision. Incorrect or deliberately mis
 
 | Available | Limitation |
 |---|---|
-| Feature calculation and v1–v3 scoring in [ml_anomaly.py](../src/ml_anomaly.py) | Processes past data in one run, not live data |
-| Ranked v3 alerts with scores and feature values | Uses limits based on the whole test period and does not list the computers used |
-| Investigations of individual accounts in [deepdive_users.py](../src/deepdive_users.py) | Must be run manually and uses only login data |
-| Tests with simulated attacks | Does not measure performance on real attacks |
+| Saved v3 model with a fixed alert limit and checks for changed data or feature code ([score_days.py](../src/score_days.py)) | Scores prepared, complete days, not live data |
+| Alerts with computer details and first and last login times | Does not include organisational or other security records |
+| Open cases and 50 random user-days without alerts | No cases have been reviewed |
+| Decision checks and cleaned training data ([triage_log.py](../src/triage_log.py)) | Uses a CSV file, without access controls or a history of changes |
+| Account investigations ([deepdive_users.py](../src/deepdive_users.py)) | Runs manually and uses only login data from days 0–27 |
+| One independent test and automated tests | Uses simulated attacks, and days 42–69 can no longer be used as an independent test |
 
 ### Required work
 
 | Priority | Work needed | Why it matters |
 |---|---|---|
-| **1** | Fix `new_foreign`, correct the alert text and retrain v3 | Avoids misleading ownership evidence |
-| **2** | Test v3 on separate, untouched data and compare it with simple rules | Checks whether it adds value over simpler methods |
-| **3** | Save the model, settings, reference data and user history | Makes scoring consistent and repeatable |
-| **4** | Build a reliable process for collecting and scoring new data, with a fixed score limit | Current limits need scores from the whole test period |
-| **5** | Add computers, login times, organisational records and security logs to alerts | Gives analysts the evidence they need |
-| **6** | Add alert paths for activity that v3 can miss | Reduces known blind spots |
-| **7** | Create case records, decision rules and escalation procedures | Makes triage consistent and reviewable |
-| **8** | Add access controls, data retention rules, monitoring and backup procedures | Protects sensitive data and helps keep the system reliable |
+| **1** | Connect account, asset, change and security records | Gives analysts the evidence they need to make decisions |
+| **2** | Ask analysts to review cases, including U8060 and the random sample | Provides decisions and helps find missed attacks |
+| **3** | Test with real attack labels and matching login records | Measures performance on known real attacks |
+| **4** | Choose and test alerts for quiet attacks on new, independent data | Reduces known blind spots without relying on validation results alone |
+| **5** | Build a reliable process for collecting and scoring new days | The current scripts use prepared data files |
+| **6** | Replace the CSV case log with a secure system that records every change | Protects sensitive decisions and supports audits |
+| **7** | Agree decision rules, response times and escalation procedures | Makes reviews consistent |
+| **8** | Add access controls, data retention rules, monitoring and backups, and complete a privacy and legal review | Protects employee data and keeps the system reliable |
 | **9** | Run in shadow mode and review the results before full use | Checks alert numbers, data quality and usefulness before analysts rely on the system |
 
 v3 uses daily totals, so its scores are designed for **complete days**. It should not be the only tool for detecting attacks quickly. Faster detection needs other tools, or a model designed and tested for shorter periods.
@@ -361,7 +367,9 @@ Report results by model version, alert path, priority and account type where the
 - **Do not claim that known missed attacks are all missed attacks.** Measuring true recall would require finding every attack. A well-designed random sample can help estimate it, but the estimate may be very uncertain when attacks are rare.
 - **Do not use one measure alone.** For example, closing cases faster is not an improvement if more decisions are wrong.
 
-**None of these measures has been calculated using analyst decisions, because no triage decisions have been recorded.** The alert counts in Section 3 come from past data, not live use.
+**None of these measures has been calculated using analyst decisions, because no triage decisions have been recorded.** The alert counts in Section 3 come from past data, not live use. `triage_log.summary()` can calculate precision, the unclear rate, review coverage and the escalation rate. It leaves the 50 random sample cases out of these measures. If there are no cases to divide by, it reports the result as unavailable.
+
+**Do not add real reviewer names or sensitive evidence to a public repo.** Use a private, access-controlled copy of the case log.
 
 ## 10. Analyst checklist
 
