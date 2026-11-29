@@ -1,31 +1,31 @@
 <!-- Report text. Each <section> becomes one page. See src/build_report.py.
-     {{FIG:...}}, {{NARROW:...}}, {{TABLE:...}} and {{JSON:...}} are filled in from results/ and data/.
-     Numbers written in the text are NOT updated automatically. -->
+     {{FIG:...}}, {{NARROW:...}}, {{TABLE:...}}, {{JSON:...}} and {{NUM:...}} are filled in from results/ and data/.
+     Other numbers in the text are NOT updated automatically. Section numbers are added by the build script. -->
 
 <section id="summary">
-  <div class="eyebrow">1 · Main findings</div>
-  <h2>Most access is predictable, but new access is common</h2>
+  <div class="eyebrow"></div>
+  <h2>New access is common, so the detector needs context</h2>
   <div class="stats">
-    <div class="stat"><b>67.1M</b><span>successful logins</span></div>
-    <div class="stat"><b>28 days</b><span>at one-second resolution</span></div>
-    <div class="stat"><b>9,924</b><span>user accounts</span></div>
-    <div class="stat"><b>14,822</b><span>computers</span></div>
-    <div class="stat"><b>106,693</b><span>user-computer pairs</span></div>
+    <div class="stat"><b>67.1M</b><span>logins explored (28 days)</span></div>
+    <div class="stat"><b>161M</b><span>logins in the evaluation data (70 days)</span></div>
+    <div class="stat"><b>7</b><span>detectors compared</span></div>
+    <div class="stat"><b>9</b><span>types of simulated attack</span></div>
+    <div class="stat"><b>{{NUM:final_v3}}</b><span>of attacks caught by v3 on average (final test)</span></div>
   </div>
   <h3>Key findings</h3>
   <ul>
-    <li><b>Users tend to rely on one computer.</b> The median user uses 9 computers, but 71% of their logins are to just one.</li>
-    <li><b>New access alone is not a strong warning sign.</b> After the first week, a median of about 2,150 new user-computer pairs appear each day.</li>
-    <li><b><span class="id">U8060</span> is the highest priority for review.</b> It reached 71 new computers on day 11 and 44 more on day 22. The cause is unknown.</li>
-    <li><b>v3 is the chosen model.</b> In the top 0.5% of user-days (about 34 alerts per day), it caught 93% of simulated attacks on ordinary users, compared with 80% for v1 and 82% for v2. It was weaker than v1 on routine accounts, which normally use many computers: 87%, compared with 100%.</li>
-    <li><b>Some simple methods were hard to beat.</b> The second detector did not consistently outperform simple rules. v1–v3 have not been compared with these rules.</li>
+    <li><b>v3 did best in the final test, but only just.</b> On 28 days not used to train or choose it, v3 caught {{NUM:final_v3}} of simulated attacks on average (95% confidence interval: {{NUM:final_v3_ci}}). Rule 2, which counts new computers that do not fit a user's usual pattern, caught {{NUM:final_rule2}}. v3's lead is {{NUM:final_lead}} percentage points, but it also creates more real alerts ({{NUM:final_v3_alerts}} per day, compared with {{NUM:final_rule2_alerts}}).</li>
+    <li><b>Quiet attacks are usually missed.</b> No detector catches more than {{NUM:final_blind}} of slow attacks, attacks using one new computer, or attacks that use familiar computers at night.</li>
+    <li><b>Fixing the owner feature helped.</b> It now works in the same way during training and testing. Without it, v3 catches {{NUM:owner_points}} percentage points fewer attacks in validation.</li>
+    <li><b>New access is normal.</b> After the first week, a median of about 2,144 new user-computer pairs appear each day.</li>
+    <li><b><span class="id">U8060</span> is the highest priority for review.</b> It reached many new computers on days 11, 22 and 45, including 90 on day 45. The reason is unknown.</li>
   </ul>
 </section>
 
 <section id="data">
   <div class="eyebrow">2 · Data and method</div>
   <h2>Three fields, from logins to ranked user-days</h2>
-  <p>The data is one of nine files from Los Alamos National Laboratory's (LANL) <a href="https://csr.lanl.gov/data/auth/">User-Computer Authentication Associations in Time</a> dataset. LANL describes each file as covering 30 days, but the timestamps in this one cover 28. Each row is a <b>successful login</b>. For example, <code>1,U1,C1</code> means that user U1 logged in to computer C1 at second 1.</p>
+  <p>The data exploration uses the first of nine files from Los Alamos National Laboratory's (LANL) <a href="https://csr.lanl.gov/data/auth/">User-Computer Authentication Associations in Time</a> dataset. LANL describes each file as covering 30 days, but the timestamps in this one cover 28 (days 0–27). Each row is a <b>successful login</b>. For example, <code>1,U1,C1</code> means that user U1 logged in to computer C1 at second 1.</p>
   <h3>Data fields</h3>
   <div class="tbl"><table>
     <thead><tr><th>Field</th><th>Meaning</th><th>What to keep in mind</th></tr></thead>
@@ -36,18 +36,22 @@
     </tbody>
   </table></div>
   <p>The rows are in time order, with no missing values or exact duplicates. User and computer IDs follow the order in which they first appear, so their numbers are <b>not used as model features</b>.</p>
+  <h3>Data for the final test</h3>
+  <p>The final test needed later data, so the full dataset was downloaded. <b>That download was damaged:</b> 2 of its 14,633 blocks failed their error checks, and some sections were missing. One continuous, undamaged section covers days 16–232. Its <b>27,295,559 logins that overlap the first file match exactly</b>. Only days 28–69 were added. Days 70–232 have not been analysed and are kept for future tests.</p>
   <h3>What is missing</h3>
   <p>The data does not include attack labels, failed logins, source computers, locations, login types or user roles. LANL also removed some Active Directory servers and their login events.</p>
   <h3>How the analysis was done</h3>
   <ol>
-    <li>Check the data and explore activity by time, user, computer and user-computer pair.</li>
+    <li>Explore activity by time, user, computer and user-computer pair.</li>
     <li>Look for unusual activity, then investigate four accounts.</li>
     <li>Combine logins into <b>user-days</b>: one user's activity on one active day.</li>
-    <li>Compare three Isolation Forest versions using simulated attacks, then review alerts in the original data.</li>
-    <li>Test recommendations, next-computer prediction and a second anomaly detector.</li>
+    <li>Build v1–v3, find a problem with a feature, and fix it.</li>
+    <li>Write a test plan, choose settings using days 28–41, and run <b>one final test</b> on days 42–69.</li>
+    <li>Use the saved v3 model to create alerts for review.</li>
+    <li>Test extra ways to find missed attacks, along with recommendations and next-computer prediction.</li>
   </ol>
   <h3>How days are numbered</h3>
-  <div class="callout info">Days run from <b>0 to 27</b>, except in the additional experiments, where they run from <b>1 to 28</b>. Add 1 to convert from the first numbering to the second. The day boundaries differ by one second. Hours are counted from the start of the data, so they may not match real clock times.</div>
+  <div class="callout info">Days start from <b>0</b>. The exploration covers days 0–27, and the final test ends on day 69. The additional experiments number the first 28 days from <b>1 to 28</b>. Add 1 to convert from the first numbering to the second. The day boundaries differ by one second. Hours are counted from the start of the data, so they may not match real clock times.</div>
 </section>
 
 <section id="time">
@@ -76,8 +80,8 @@
     <li><b>Short peaks:</b> there are about 27.7 logins per second on average. The busiest second has 1,025, at <code>time = 112928</code>.</li>
   </ul>
   <h3>Detailed charts</h3>
-  {{FIG:features/f1_time.png|Activity over time|Four charts showing logins per day, logins by hour, average logins for each weekday and hour, and the number of logins per second.|The heatmap shows the busiest periods around the middle of the assumed working week. In the logins-per-second chart, the last bar combines two values, so it is <b>not a real spike</b>. Seconds with more logins are not shown.}}
-  {{FIG:exploration/temporal.png|Daily and hourly totals|Two bar charts showing total logins by day and by hour.|These are the totals from the first analysis. "Day 28" contains only the final second of data, with 25 logins. <b>It is not a full day.</b>}}
+  {{FIG:features/f1_time.png|Activity over time|Four charts showing logins per day, logins by hour, average logins for each weekday and hour, and the number of logins per second.|The heatmap shows the busiest periods around the middle of the assumed working week. The logins-per-second chart has one bar for each value. Seconds with more than 107 logins are not shown.}}
+  {{FIG:exploration/temporal.png|Daily and hourly totals|Two bar charts showing total logins by day and by hour.|These are the totals from the first analysis. The 25 logins in the final second are counted on day 27.}}
 </section>
 
 <section id="users">
@@ -96,14 +100,13 @@
     <li><b>Most users appear early.</b> 85% first appear on day 0, when the file starts. This does not mean the accounts were created that day.</li>
   </ul>
   <h3>User charts</h3>
-  {{FIG:features/f2_user.png|User activity|Four charts showing logins per user, how logins are spread across users, active days per user and new users per day.|Most users have hundreds to thousands of logins, but a few have far more. The curve shows the share of logins made by the most active users. A few accounts show 29 active days because the final second was counted as an extra day.}}
+  {{FIG:features/f2_user.png|User activity|Four charts showing logins per user, how logins are spread across users, active days per user and new users per day.|Most users have hundreds to thousands of logins, but a few have far more. The curve shows the share of logins made by the most active users.}}
   {{NARROW:exploration/user_degree.png|Computers used by each user|Scatter plot on logarithmic axes. Most users use fewer than 20 computers, while one user uses 626.|Each point shows how many users used a given number of computers. The point on the far right is <span class="id">U4075</span>, with 626 computers.}}
   <h3>Top users</h3>
   <div class="grid2">
     <details><summary>Top 10 users by number of computers</summary>{{TABLE:users_computers}}</details>
     <details><summary>Top 10 users by number of logins</summary>{{TABLE:users_events}}</details>
   </div>
-  <p class="small">In these tables, 29 active days includes the final second, which was counted as an extra day.</p>
 </section>
 
 <section id="computers">
@@ -113,7 +116,7 @@
   <h3>Computer groups</h3>
   {{TABLE:computer_types}}
   <h3>Computer charts</h3>
-  {{FIG:features/f3_computer.png|Computer activity|Four charts showing logins per computer, users per computer, computer groups by share of logins and computers, and new computers per day.|Computers with one user make up 63.5% of computers and receive 41.7% of logins. Hubs make up only 0.6% of computers but receive 24.5% of logins. The chart's "personal" and "server" labels are assumptions based on the number of users.}}
+  {{FIG:features/f3_computer.png|Computer activity|Four charts showing logins per computer, users per computer, computer groups by share of logins and computers, and new computers per day.|Computers with one user make up 63.5% of computers and receive 41.7% of logins. Hubs make up only 0.6% of computers but receive 24.5% of logins. The groups are based only on the number of users, not on confirmed computer types.}}
   <h3>Top computers</h3>
   <details><summary>Top 10 computers by number of users</summary>{{TABLE:top_computers}}</details>
   <p>The median computer receives 1,078 logins, while <span class="id">C148</span> receives the most: 2,377,727. The Gini coefficient for logins per computer is 0.83. On day 0, 10,000 computers appear. From day 7 onwards, a median of about 137 new ones appear each day.</p>
@@ -131,7 +134,7 @@
     <li><b>Many users rely on one computer:</b> about 20% of users make at least 90% of their logins to one computer.</li>
   </ul>
   <h3>Pair charts</h3>
-  {{FIG:features/f4_pairs.png|User-computer pair patterns|Four charts showing logins per pair, the share of each user's logins to their most-used computer, new pairs per day and active days per pair.|The gap near the left of the first chart comes from how the bars are grouped. It does not show missing data. The new-pairs chart <b>leaves out day 27</b>, which is included in the next figure. In the last chart, pairs with 29 active days include the final second as an extra day.}}
+  {{FIG:features/f4_pairs.png|User-computer pair patterns|Four charts showing logins per pair, the share of each user's logins to their most-used computer, new pairs per day and active days per pair.|The gap near the left of the first chart comes from how the bars are grouped. It does not show missing data.}}
   {{FIG:exploration/new_edges.png|New user-computer pairs per day|Bar chart on a logarithmic scale. New pairs fall from 42,177 on day 0, then rise and fall each week.|All 42,177 pairs on day 0 are new <b>because the file starts there</b>. v1–v3 use days 0–6 to build history before training. New pairs also follow the weekly pattern. The vertical axis is logarithmic.}}
 </section>
 
@@ -148,7 +151,7 @@
   </ul>
   <h3>Feature summary</h3>
   <details><summary>Summary of all 13 features</summary>{{TABLE:feature_summary}}
-    <p class="small"><code>burstiness</code> is the highest number of computers used in one day divided by the daily average. <code>night_share</code> covers hours 23 and 0–5. Maximum <code>active_days</code> is 29 because the final second was counted as an extra day.</p></details>
+    <p class="small"><code>burstiness</code> is the highest number of computers used in one day divided by the daily average. <code>night_share</code> covers hours 23 and 0–5.</p></details>
 </section>
 
 <section id="screening">
@@ -159,7 +162,7 @@
   <ul>
     <li><b>New computers in one day:</b> U8060 on day 11 has the most (71), followed by U5204 on days 16 and 15. U4075 appears most often in the table, so this check alone can repeatedly flag the same account.</li>
     <li><b>Many computers in one hour:</b> U4075 and U4258 appear most often. They may be doing scheduled or administrative work, but this is not confirmed.</li>
-    <li><b>Compared with the user's average:</b> only U1444 on day 24 and U3748 on day 17 used at least 20 computers and were more than 4 standard deviations above their average. This method includes the unusual day in the average, so it can miss large changes.</li>
+    <li><b>Compared with the user's average:</b> U1444 on day 24, U3748 on day 17 and U12 on day 1 each used at least 20 computers and were more than 4 standard deviations above their average. This method includes the unusual day in the average, so it can miss large changes.</li>
     <li><b>Activity in quiet hours:</b> U3730 and U4096 have all their logins in the six quietest hours (1–5 and 23). This could be normal for a service or a different work schedule.</li>
   </ul>
   <h3>Detailed results</h3>
@@ -174,16 +177,18 @@
 <section id="cases">
   <div class="eyebrow">9 · Account investigations</div>
   <h2>Four accounts with unusually broad access</h2>
+  <p>The charts and account details cover days 0–27. U8060's section also includes its later alerts.</p>
   <p>Login records show <b>what happened, but not why</b>. The explanations below are possibilities that need to be checked against account, asset and change records.</p>
   <h3>How to read the charts</h3>
-  <div class="callout info">The left chart shows all computers used each day in blue and new computers in red. The middle chart shows logins by hour. In the right chart, each point is a login. Its height only identifies the computer, so <b>higher does not mean more important or more unusual</b>. Days with no activity are missing from the left chart. The dashed line should mark the end of days 0–6, but <b>for U8060 and U4258 it is one day too late</b>.</div>
+  <div class="callout info">The left chart shows all computers used each day in blue and new computers in red. The middle chart shows logins by hour. In the right chart, each point is a login. Its height only identifies the computer, so <b>higher does not mean more important or more unusual</b>. The dashed line marks the end of days 0–6.</div>
 
   <article class="case">
     <h3>U8060 <span class="tag">Highest review priority</span></h3>
     <p>On <b>day 11</b>, U8060 reached 71 new computers in 189 minutes and did not use 70 of them again in the data. On <b>day 22</b>, it reached 44 more, with a median of 104.5 logins each that day. It used two of them again later.</p>
-    <p>Of the 44 new computers on day 22, 40 had not been used by a <a href="#definitions">routine account</a> on an earlier day. Routine accounts normally use many computers. This does not show who manages them. Day 22 ranks 12th among v3's 68 alerts. Day 11 has the highest score across days 7–27, but <b>it is in the training period and is not an independent test result</b>.</p>
+    <p>Of the 44 new computers on day 22, 41 had not been used by a <a href="#definitions">routine account</a> on an earlier day. Routine accounts normally use many computers. This does not show who manages them. In the days 18–27 comparison after the feature fix, day 22 ranks 10th among v3's 68 alerts. Day 11 has the highest score across days 7–27, but <b>it is in the training period and is not an independent test result</b>.</p>
+    <p><b>It happened again in the final test period.</b> v3 flagged U8060 on days 45, 46 and 49. On day 45, it used 103 computers, <b>90 of them new to it</b>. This was the fourth-highest score among {{NUM:alerts}} alerts. Repeated activity does not prove an attack, because it could also be approved work.</p>
     {{FIG:investigations/deepdive_U8060.png|U8060 activity|Three charts for U8060 showing two large increases in computers used, on days 11 and 22, most logins during hours 13 to 15, and access to many computers on those two days.|The two increases are clear in the left and right charts. U8060's most-used computer is C137, but this is where it logged in <b>to</b>. The data does not show where the logins came from.}}
-    <p><b>What to check:</b> the account owner, approved work, where the logins came from and other security logs for both days.</p>
+    <p><b>What to check:</b> the account owner, approved work, where the logins came from and other security logs for days 11, 22 and 45–49.</p>
   </article>
 
   <article class="case">
@@ -212,7 +217,7 @@
   <p>An <b>Isolation Forest</b> finds unusual data without attack labels. It builds many trees by splitting the data at random. Unusual points tend to be separated in fewer splits, so they receive higher anomaly scores in this project.</p>
   <pre>score = 2 ^ ( -average path length / expected path length )</pre>
   <p>Before any extra rules are applied, a score near 1 is more unusual, while a score near 0.5 is not clearly unusual. <b>The score is not the probability of an attack.</b> It also does not show whether activity is harmful or legitimate.</p>
-  <p>Each version uses 300 trees, with 4,096 rows sampled for each tree. Days 0–6 build access history, days 7–17 train the models (81,249 user-days), and days 18–27 test them (67,210 user-days).</p>
+  <p>Each version uses 300 trees, with 4,096 rows sampled for each tree. Days 0–6 build access history. <b>The final models are trained on days 7–27</b>, settings are chosen using days 28–41, and the final test uses days 42–69. An earlier comparison trains on days 7–17 and uses days 18–27.</p>
   <h3>Three versions</h3>
   <div class="tbl"><table>
     <thead><tr><th>Version</th><th>Features</th><th>Approach</th></tr></thead>
@@ -222,13 +227,14 @@
       <tr><td><b>v3 tuned (chosen)</b></td><td class="n">12</td><td>Adds <code>dev_new_unmanaged</code>, and puts days with fewer than two new computers below all other days</td></tr>
     </tbody>
   </table></div>
+  <p>In the final test, v1 and v2 use the owner's share of logins (<code>owner_strength</code>) instead of <code>new_foreign</code>. This option was chosen for them using validation data.</p>
   <h3>The 12 features in v3</h3>
   <div class="tbl"><table>
     <thead><tr><th>Group</th><th>Features</th><th>What they measure</th></tr></thead>
     <tbody>
       <tr><td>Activity</td><td><code>log_events</code>, <code>hours_active</code>, <code>night_share</code>, <code>hub_share</code></td><td>Number of logins (log scale), hours with activity, and the shares of logins at hours 23 and 0–5 and to hubs</td></tr>
       <tr><td>Computers used</td><td><code>dev_computers</code>, <code>dev_new_computers</code>, <code>dev_new_single_touch</code></td><td>Changes in computers used, new computers, and new computers with 1–2 logins that day</td></tr>
-      <tr><td>Type of new access</td><td><code>dev_new_foreign</code>, <code>dev_new_to_network</code>, <code>dev_new_unmanaged</code></td><td>Changes in new non-hub computers linked to another or unknown owner, computers first seen in the data that day, and computers not used by a routine account on an earlier day</td></tr>
+      <tr><td>Type of new access</td><td><code>dev_new_foreign</code>, <code>dev_new_to_network</code>, <code>dev_new_unmanaged</code></td><td>Changes in new non-hub computers with another likely owner, computers first seen in the data that day, and computers not used by a routine account on an earlier day</td></tr>
       <tr><td>Compared with average</td><td><code>computers_vs_own_avg</code>, <code>new_vs_own_avg</code></td><td>Computers used and new computers, compared with the user's average</td></tr>
     </tbody>
   </table></div>
@@ -239,21 +245,32 @@ dev = sign(z) × log(1 + |z|)</pre>
   <p>The two average-based features use <code>today / (previous mean + 1)</code>. With no history, today's value is used for <code>z</code>, or for the mean in this calculation. Several features overlap, so they are not separate evidence.</p>
   <h3 id="definitions">Definitions</h3>
   <ul>
-    <li>A <b>hub</b> has at least 100 users in days 0–17.</li>
-    <li>A computer's <b>owner</b> is estimated as the user with the most logins to it in days 0–17.</li>
-    <li>A <b>routine account</b> uses a median of at least 20 computers per active day in days 7–17. There are 15. They may be administrator accounts, but this is not confirmed.</li>
+    <li>A <b>hub</b> had at least 100 users on earlier days.</li>
+    <li>A computer's <b>likely owner</b> is the user who made more than 50% of its logins on earlier days. It must have at least 10 earlier logins in total. Otherwise, its owner is <b>unknown</b>. This is an estimate, not proof of ownership.</li>
+    <li>A <b>routine account</b> used a median of at least 20 computers per active day, with at least 5 earlier active days. It may be an administrator account, but this is not confirmed. The days 18–27 comparison uses the original fixed group of 15 accounts for its routine-account results.</li>
     <li><b>"Unmanaged"</b> means that no routine account had used the computer on an earlier day. It does not show whether IT manages it.</li>
   </ul>
-  <h3 id="new-foreign">Problem with <code>new_foreign</code></h3>
-  <div class="callout">In the test period, this feature counts <b>100%</b> of new non-hub pairs as belonging to someone else, compared with 74.9% in training. In the test period, 31.4% of these pairs have no known owner. The feature cannot reliably show who owns a computer. Its effect on the results has not been measured, and <b>the <a href="#results">detection results</a> and <a href="#alerts">v3 alerts</a> still include this problem</b>.</div>
+  <h3 id="new-foreign">Fixing <code>new_foreign</code></h3>
+  <p>The old version used fixed data from days 0–17 to identify owners. In testing, it counted <b>100%</b> of new non-hub pairs as belonging to someone else, compared with 74.9% in training. In 31.4% of the test pairs, the owner was actually unknown.</p>
+  <p>The fixed version uses <b>only earlier days</b> and does not count unknown owners. The share of new non-hub pairs with another likely owner is {{NUM:owner_train}} in training and {{NUM:owner_validation}} in validation. Some of this difference may come from having more earlier data in validation. Owners, hubs, routine accounts and first-use dates all follow the same earlier-days-only rule.</p>
+  <p>If a computer is new to a user, that user cannot already be its owner. For this reason, four ownership options were compared, including one without ownership features. These are the average recalls for v3 on validation data at the 0.5% alert limit:</p>
+  {{TABLE:ownership_options}}
+  <p>Using <code>new_foreign</code> and requiring at least two new computers was chosen. Using owner strength scored slightly higher, but within the plan's 1-point margin. The two options also tied on the number of features and the share of alerts from users with at least three alert days, so the plan chose the one listed first.</p>
 </section>
 
 <section id="results">
-  <div class="eyebrow">11 · Detection results</div>
-  <h2>v3 finds more attacks on ordinary users, but fewer than v1 on routine accounts</h2>
-  <h3>How the models were tested</h3>
-  <p>To test the models, <b>115 simulated lateral-movement attacks</b> were added. There were 25 attacks for each size of 3, 5, 10 and 20 new computers on ordinary users, and 15 attacks with 10 new computers on <a href="#definitions">routine accounts</a>, which normally use many computers. Each computer received 1–2 logins, all within one hour. The main measure is <b>recall at an alert limit</b>: the share of simulated attacks found among the highest-scoring user-days.</p>
-  <h3>Results by alert limit</h3>
+  <div class="eyebrow"></div>
+  <h2>The feature fix helps all three versions</h2>
+  <div class="callout info"><b>This is not the independent test.</b> Days 18–27 were used to choose the original v3. This page shows what the feature fix changed. See the <a href="#final">final test</a> for the main results.</div>
+  <h3>How the models were compared</h3>
+  <p>The old and fixed methods were tested on the same simulated attacks. The original 115 attacks include 100 on ordinary users (3, 5, 10 or 20 new computers) and 15 on <a href="#definitions">routine accounts</a> (10 new computers). Four more sets of attacks were also created using different random seeds. In this comparison, all three versions use <code>new_foreign</code>.</p>
+  <p><b>The comparison was checked carefully.</b> The first version matched only 25 of the 54 saved recall results. The original script sorted IDs like text (U1, U10, U100), so the same random seed had chosen different attacks. With the original order, all 115 attacks and 1,100 rows of simulated logins matched. The old alert table also matched exactly, as did 52 of the 54 recall results. The other two each differed by one attack.</p>
+  <h3>What the fix changed</h3>
+  <p>This table shows average recall in the top 0.5% across five sets of attacks.</p>
+  {{TABLE:fix_effect}}
+  <p>v1 and v2 improve more than v3, so <b>v3's lead is smaller after the fix</b>. Routine-account recall stays the same at this limit. On the original 115 attacks, v3's recall for ordinary users also stays at 93%.</p>
+  <h3>Results after the fix</h3>
+  <p>The charts and table below use the original 115 attacks.</p>
   <div class="grid2">
     <div class="chart">
       <div class="chart-title">Ordinary-user attacks caught, by alert limit</div>
@@ -266,79 +283,158 @@ dev = sign(z) × log(1 + |z|)</pre>
       <div class="legend"><span><i class="k-a"></i>v1</span><span><i class="k-b"></i>v2</span><span><i class="k-c"></i>v3</span></div>
     </div>
   </div>
-  <p class="small">The limits are about 7, 34 and 67 alerts per day on average. There are 100 ordinary-user attacks but only 15 on routine accounts, so one routine-account attack changes the result by about 7 percentage points.</p>
-  <h3>Results by attack type</h3>
-  {{NARROW:anomaly_detection/detection_by_model.png|Simulated attacks caught in the top 0.5%|Grouped bar chart comparing v1, v2 and v3. v3 catches 72% of attacks with 3 computers, compared with 20% for v1 and 28% for v2. All versions catch all ordinary-user attacks with 5, 10 and 20 computers. On routine accounts, v1 catches 100%, and v2 and v3 catch 87%.|The main improvement in v3 is for attacks on ordinary users with <b>three new computers</b>. All versions catch the larger ordinary-user attacks at this limit. This saved chart uses different colours from the charts above. v1 performs best on routine accounts, although these 15 accounts are not confirmed as administrators.}}
-  <h3>Full results</h3>
+  <p class="small">The limits are about 7, 34 and 67 alerts per day on average. There are only 15 routine-account attacks, so one attack changes that result by about 7 percentage points. The top 0.1% allows about 67 alerts for 115 attacks, so even a perfect model could catch only about 58%.</p>
+  {{NARROW:anomaly_detection/detection_by_model.png|Simulated attacks caught in the top 0.5%|Grouped bar chart comparing v1, v2 and v3 after the fix. For attacks with 3 computers, v1 and v2 catch 44% and v3 catches 72%. All versions catch all ordinary-user attacks with 5, 10 and 20 computers. On routine accounts, v1 catches 100%, and v2 and v3 catch 87%.|After the fix, v3 is still much better on attacks with <b>three new computers</b>. v1 does best on routine accounts.}}
   {{TABLE:detection}}
-  <ul>
-    <li><b>The strictest limit misses many attacks.</b> No version catches any of the 3-computer attacks in the top 0.1%. This limit allows about 67 alerts for 115 attacks, so even a perfect model could catch only about 58%.</li>
-    <li><b>ROC-AUC hides important differences.</b> It measures how well a model ranks attacks above other user-days across all limits. The scores are 0.998 for v1 and v2, and 0.999 for v3, but results at small alert limits differ much more.</li>
-    <li><b>The results are likely optimistic.</b> The simulated attacks add new access, which many features measure directly. v3 was also chosen using this test period.</li>
-  </ul>
-  <p class="small">Accuracy is not used because a model could score highly by never flagging an attack. Real-world precision, F1 and false-positive rates need attack labels, which this data does not have.</p>
-
   <h3>Which accounts appear in the alerts?</h3>
-  <p>This comparison uses the <b>original data without simulated attacks</b>. Each version produces 68 alerts at the top 0.1% limit.</p>
+  <p>This table uses the <b>original data without simulated attacks</b>. Each fixed model produces 68 alerts at the top 0.1% limit.</p>
   {{TABLE:noise}}
-  {{FIG:anomaly_detection/alert_concentration.png|Users with the most alerts|Three bar charts showing up to eight users with the most alert days for each version. In v1, U4075 has eight. In v2 and v3, no user has more than two.|v1 flags <span class="id">U4075</span> on eight days. In v2 and v3, no user has more than two alerts. Each chart shows only eight users, and other users may have the same number of alerts as the last ones shown.}}
-  <p>v3 has no alerts from routine accounts, while v1 has 11. <b>This shows that v3's alerts are less focused on these accounts, not that v1's alerts are false.</b> By design, v3 also has no alerts with fewer than two new computers.</p>
-  <h3>Why v3 was chosen</h3>
-  <div class="callout info">v3 catches more simulated attacks on ordinary users at every tested limit and has fewer alerts from the same accounts than v1. The trade-off is weaker detection on routine accounts, which may need a separate detector.</div>
+  {{FIG:anomaly_detection/alert_concentration.png|Users with the most alerts after the fix|Three bar charts showing up to eight users with the most alert days for each version. In v1, U4075 has nine. In v2 and v3, no user has more than two.|v1 flags <span class="id">U4075</span> on nine days. In v2 and v3, no user has more than two alerts. Each chart shows only eight users, and other users may have the same number of alerts as the last ones shown.}}
+  <p>After the fix, 48 of v3's 68 alerts stay the same. One of its alerts is now from a routine account, compared with none before. The data has no attack labels, so <b>these differences do not show which alerts are false</b>.</p>
+  <details><summary>Show v3's 68 alerts from days 18–27</summary>{{TABLE:alerts68}}</details>
+</section>
+
+<section id="final">
+  <div class="eyebrow"></div>
+  <h2>v3 is slightly better than a simple rule</h2>
+  <p>This is the project's <b>main result</b>. Seven detectors were tested once on days 42–69 ({{NUM:final_user_days}} real user-days). These days were not used to train the models or choose their settings. For each detector, the table shows its average recall across nine types of simulated attack. Each type counts equally.</p>
+  <h3>Main results</h3>
+  <div class="chart">
+    <div class="chart-title">Simulated attacks caught, averaged across nine types (%)</div>
+    <div class="groups" id="final-chart" data-chart='{"type": "grouped", "categories": {{JSON:final_names}}, "names": ["Average caught"], "values": {{JSON:final}}, "digits": 1}'></div>
+  </div>
+  {{TABLE:final_summary}}
+  <p class="small">Detectors use their 0.5% validation alert limits. The number of real alerts changes between periods, so they do not create the same number of alerts in the test. "Validation" shows average recall on days 28–41. Confidence intervals are based on resampling user accounts.</p>
+  <ul>
+    <li><b>v3 and Rule 2 are close.</b> Rule 2 counts new computers with low affinity, which means they do not fit the user's usual pattern. v3 catches {{NUM:final_v3}} on average, and Rule 2 catches {{NUM:final_rule2}}. The confidence interval for v3's lead is {{NUM:final_lead}} percentage points. However, v3 creates {{NUM:final_v3_alerts}} real alerts per day, compared with {{NUM:final_rule2_alerts}} for Rule 2.</li>
+    <li><b>They are still close when each limit is set using the test days.</b> At the resulting 0.5% limits, v3 catches {{NUM:final_v3_own}} and Rule 2 catches {{NUM:final_rule2_own}}. This comparison was planned but was not used to choose a detector. The confidence interval for v3's lead does not apply to it.</li>
+    <li><b>Rule 2 is easier to understand, but v3 is slightly better on average.</b> Rule 2 also did slightly better than v3 on validation data ({{NUM:validation_rule2}} compared with {{NUM:validation_v3}}). Choosing between them depends on the alerts a team can review and how important clear explanations are.</li>
+    <li><b>Results are similar to validation.</b> v3's average recall is {{NUM:validation_v3}} in validation and {{NUM:final_v3}} in the final test.</li>
+  </ul>
+  <details><summary>Show v3's lead over every detector</summary>{{TABLE:final_differences}}<p class="small">The main comparisons are with Rules 1 and 2. The others are for exploration. These intervals are not adjusted for making several comparisons.</p></details>
+  <h3>Results for each attack type</h3>
+  {{TABLE:final_scenarios}}
+  <p>Most detectors catch nearly all attacks that use at least five new computers. The differences are clearest on smaller or quieter attacks. <b>No detector catches more than {{NUM:final_blind}} of slow attacks, attacks using one new computer, or attacks that use familiar computers at night.</b> Routine-account results come from only {{NUM:final_routine_accounts}} accounts, so even a 100% result is uncertain.</p>
+  <h3>Results at different alert limits</h3>
+  {{TABLE:final_limits}}
+  <h3>How the test was run</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Days</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>0–6</td><td>Build user history</td></tr>
+      <tr><td>7–27</td><td>Train the models</td></tr>
+      <tr><td>28–41</td><td>Choose features, settings and alert limits (validation)</td></tr>
+      <tr><td>42–69</td><td>Run the final test once</td></tr>
+      <tr><td>70–232</td><td>Keep for future tests (not analysed)</td></tr>
+    </tbody>
+  </table></div>
+  <ol>
+    <li><b>The plan came first.</b> It was saved in Git before analysing any behaviour after day 27. It set out the attacks, measures, rules for making choices, and how many times the test could run.</li>
+    <li><b>Settings were saved before testing.</b> The test only runs if its saved settings and evaluation code have not changed. It will not run again if results have already been saved.</li>
+    <li><b>Features use only that day and earlier days.</b> Owners, hubs, routine accounts and first-use dates use only earlier days. Simulated attacks do not change this reference data or the scores of real user-days.</li>
+    <li><b>All detectors face the same attacks.</b> They include v1–v3, UEBA (user and entity behaviour analytics), two simple rules and Local Outlier Factor (LOF), a different anomaly detection algorithm. Rule 1 counts new computers.</li>
+    <li><b>The uncertainty estimate uses 2,000 bootstrap samples.</b> Each one resamples user accounts with all their attacks, because some accounts are attacked more than once. Attacks from different accounts may still be related.</li>
+  </ol>
+  <details><summary>Show how each simulated attack works</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>Attack type</th><th>What is added</th></tr></thead>
+      <tbody>
+        <tr><td>Burst 3, 5, 10 and 20</td><td>3, 5, 10 or 20 new computers in one hour on an ordinary account. Each size is a separate type.</td></tr>
+        <tr><td>Routine account</td><td>10 new computers in one hour on a routine account</td></tr>
+        <tr><td>Popular computers</td><td>3 new computers at hours 9–16. More popular computers are more likely to be chosen.</td></tr>
+        <tr><td>One new computer</td><td>1 new computer at hours 9–16</td></tr>
+        <tr><td>Slow</td><td>1 new computer on each of 3–5 active days within a week. The attack is caught if any of these days creates an alert.</td></tr>
+        <tr><td>Familiar computers at night</td><td>20 logins to up to 3 familiar computers at hours 23 and 0–5, by a user who rarely logs in at these hours</td></tr>
+      </tbody>
+    </table></div>
+  </details>
+  <div class="callout"><b>These results are for simulated attacks, not real ones.</b> Performance on real attacks is unknown. The confidence intervals do not show how well the results would apply to other networks or attack types. Days 42–69 can no longer be used as an independent test.</div>
+</section>
+
+<section id="checks">
+  <div class="eyebrow"></div>
+  <h2>The owner feature helps, and extra alerts could find more attacks</h2>
+  <p>These checks use <b>validation days 28–41 only</b>. They help explain v3 and suggest possible improvements, but <b>they did not change the saved settings or the final test</b>. Any new version would need an independent test from day 70 onwards.</p>
+  <h3>Which features help v3?</h3>
+  <p>Each feature group was removed in turn, and v3 was trained again each time.</p>
+  {{TABLE:ablation}}
+  <p><b>Likely owner</b> is the most useful group. Removing some other groups would have increased recall. The saved settings were not changed, because doing this after seeing the results would break the plan.</p>
+  <h3>Do other settings change the result?</h3>
+  <div class="grid2">
+    <div><p><b>Evidence needed for a likely owner</b></p>{{TABLE:owner_limits}}</div>
+    <div><p><b>Minimum number of new computers</b></p>{{TABLE:minimum_new}}</div>
+  </div>
+  <p>Changing the amount of evidence needed for a likely owner has little effect. Requiring <b>three</b> new computers would have done better on this mix of attacks, but it would also give low priority to more attacks using one or two. Three was not one of the planned options, so it was not used.</p>
+  <p>Each forest was also trained with five random seeds. This table shows the range of average recall:</p>
+  {{TABLE:model_seeds}}
+  <p>Rule 2's validation result ({{NUM:validation_rule2}}) is within v3's range, so they are about equal on validation data.</p>
+  <h3>Would a separate detector help routine accounts?</h3>
+  <p>This test uses only {{NUM:routine_days}} routine-account days from <b>{{NUM:routine_check_accounts}} accounts</b>. The limits use scores from these days only.</p>
+  {{TABLE:routine_detectors}}
+  <p>One simple feature is slightly better than v3 at the 5% limit, but there are too few accounts to be sure. <b>No separate detector is clearly better.</b></p>
+  <h3>Can extra alerts find quiet attacks?</h3>
+  <p>v3 gives low priority to days with fewer than two new computers. These methods score <b>only those days</b> and add alerts to v3's own:</p>
+  {{TABLE:extra_alerts}}
+  <ul>
+    <li><b>A separate forest helps find slow attacks and attacks using one new computer.</b> With 0.5% extra alerts, it finds more attacks on average than raising v3's limit to 1%. Both create about the same number of alerts.</li>
+    <li><b>A change in night logins</b> helps find attacks that use familiar computers at night.</li>
+    <li><b>Each method creates more alerts to review.</b> Adding 0.5% doubles the number. These methods need an independent test before use.</li>
+  </ul>
+  <h3>Can the GRU's surprise score help?</h3>
+  <p>A gated recurrent unit (GRU) predicts each user's next computer. Its <b>surprise score</b> is higher when the actual computer is less likely. This GRU was trained on days 0–27. Each day's score is the highest surprise for the first visit to any computer that day.</p>
+  {{TABLE:gru_scenarios}}
+  <p>On its own, the surprise score has an average recall of {{NUM:gru_alone}} and an average ROC-AUC of {{NUM:gru_auc}}. It can also be used to add alerts on days with fewer than two new computers:</p>
+  {{TABLE:gru_alerts}}
+  <p><b>The surprise score does not replace v3 or the simple rules.</b> Its high ROC-AUC does not mean it catches many attacks at a small alert limit. It is most useful for slow attacks. As a source of extra alerts, the simpler separate forest does better on average with the same number of alerts. The GRU does slightly better on slow attacks.</p>
 </section>
 
 <section id="alerts">
-  <div class="eyebrow">12 · Alerts in the original data</div>
-  <h2>v3 flags 68 user-days for review</h2>
-  <p>These alerts cover 66 users over days 18–27. The top 0.1% averages about 7 alerts per day, but the actual number ranges from <b>0 to 18</b>. The highest-scoring user-days are U1444 (day 24), U8824 (day 25) and U8693 (day 23). U8060 ranks 12th on day 22.</p>
+  <div class="eyebrow"></div>
+  <h2>{{NUM:alerts}} user-days to review, with details for each one</h2>
+  <p>The saved v3 model uses the fixed 0.5% validation limit on days 42–69. It creates <b>{{NUM:alerts}} alerts from {{NUM:alert_users}} users</b>. These match the final test's real alerts. There are {{NUM:final_v3_alerts}} alerts per day on average, but the number ranges from <b>{{NUM:alerts_low}} to {{NUM:alerts_high}}</b>. {{NUM:routine_alerts}} alerts are from <a href="#definitions">routine accounts</a>.</p>
   <h3>Alerts per day</h3>
   <div class="chart">
-    <div class="chart-title">v3 alerts per day (top 0.1%)</div>
-    <div class="cols" id="alert-days" data-chart='{"type": "columns", "values": {{JSON:alert_days}}, "start": 18, "name": "Day", "unit": "alerts", "digits": 0, "all": true}' role="group" aria-label="v3 alerts per day. There are none on day 20 and 18 on day 23."></div>
-    <div class="axis"><span>day 18</span><span>27</span></div>
+    <div class="chart-title">v3 alerts per day (days 42–69)</div>
+    <div class="cols" id="final-alert-days" role="group" aria-label="v3 alerts per day, from {{NUM:alerts_low}} to {{NUM:alerts_high}}" data-chart='{"type": "columns", "values": {{JSON:final_alert_days}}, "start": 42, "name": "Day", "unit": "alerts", "digits": 0}'></div>
+    <div class="axis"><span>day 42</span><span>69</span></div>
   </div>
-  <h3>Top 10 alerts</h3>
-  {{TABLE:alerts10}}
-  <h3>All v3 alerts</h3>
-  <details><summary>Show all 68 alerts</summary>{{TABLE:alerts68}}</details>
-  <p class="small">"No earlier routine access" counts new computers that no <a href="#definitions">routine account</a> had used on an earlier day. <code>new_foreign</code> is left out because of its <a href="#new-foreign">known problem</a>. The <a href="../anomaly_detection/alerts_top0.1pct.csv">full alert file</a> still includes it. Do not rely on explanations in that file that say a computer "belongs to someone else".</p>
+  <h3>Top 20 alerts</h3>
+  {{TABLE:review20}}
+  <p class="small">"Another likely owner" and "Unknown owner" do not include hubs and are estimates based on earlier logins. "No earlier routine access" counts new computers that no routine account had used on an earlier day.</p>
+  <h3>Files for review</h3>
+  <ul>
+    <li><a href="../alerts/alerts.csv">All alerts</a>, with their scores and main activity measures</li>
+    <li><a href="../alerts/alert_computers.csv">Computers used in each alert</a>, with login counts, first and last login times, and what was known about each computer before that day</li>
+    <li><a href="../alerts/case_log.csv">Case log</a>, with an open case for each alert and <b>50 randomly chosen user-days without alerts</b>. Half have fewer than two new computers. Reviewing this sample can help find missed attacks.</li>
+  </ul>
   <h3>How to use these alerts</h3>
-  <div class="callout"><b>An alert is a reason to investigate, not proof of an attack.</b> Before deciding what it means, an analyst should check the account, its usual activity, approved work, where the logins came from and other security logs. The data does not include all of this information, and no alerts have been formally triaged.</div>
+  <p>Analysts can mark each case as <b>Malicious</b>, <b>Harmless</b> or <b>Unclear</b>. Escalation is recorded separately. Before decisions are used for training, a Malicious decision needs a second reviewer. Confirmed malicious activity is removed from the training data, user history and reference data. Unclear activity is left out until there is a decision, and Harmless activity is kept. <b>Activity is never removed just because it is unusual.</b> A model trained on cleaned data needs a new alert limit and an independent test before use.</p>
+  <div class="callout"><b>An alert is a reason to investigate, not proof of an attack.</b> Before deciding what it means, an analyst should check the account, its usual activity, approved work, where the logins came from and other security logs. The data does not include all of this information. All cases are still open, and <b>none have been reviewed</b>.</div>
 </section>
 
 <section id="experiments">
   <div class="eyebrow">13 · Additional experiments</div>
   <h2>Three related experiments with mixed results</h2>
-  <p>These experiments were done after v3 and do not replace it. <b>Days are numbered 1–28 in this section.</b> The performance results come from the 24 November 2026 runs.</p>
+  <p>These experiments were done after v3 and do not replace it. <b>Days are numbered 1–28 in this section.</b> The performance results are from the run on {{NUM:experiment_date}}. They use <b>days that overlap the v1–v3 training data</b> and are separate from the final test.</p>
 
   <h3>Recommendations: which computers might a user need?</h3>
   <p>Alternating least squares (ALS) learns from login patterns shared across users and computers. It learns 64 numbers for each user and each computer, which are combined into an <b>affinity score</b>. A higher score means a better fit, but it is not a probability. The model was trained on days 1–21 and tested on days 22–28, using 4,515 users who had earlier history and accessed new computers.</p>
-  <div class="tbl"><table>
-    <thead><tr><th>Test</th><th class="n">ALS</th><th class="n">Popularity</th></tr></thead>
-    <tbody>
-      <tr><td>Recall@10: average share of each user's new computers found in the top 10 suggestions</td><td class="n best">0.342</td><td class="n">0.269</td></tr>
-      <tr><td>ROC-AUC: actual new pairs vs random computers</td><td class="n">0.762</td><td class="n best">0.798</td></tr>
-      <tr><td>ROC-AUC: actual new pairs vs computers chosen by popularity*</td><td class="n best">0.685</td><td class="n">0.482</td></tr>
-    </tbody>
-  </table></div>
+  <div class="chart">
+    <div class="chart-title">New computers found in the top 10 suggestions (recall@10, %)</div>
+    <div class="groups" id="als-chart" data-chart='{"type": "grouped", "categories": ["Popularity", "ALS"], "names": ["Recall@10"], "values": {{JSON:als}}, "digits": 1}'></div>
+  </div>
+  {{TABLE:als}}
   <p class="small">* This test puts the popularity method at a disadvantage, because popular computers are more likely to be chosen for the comparison. Some simulated pairs in both ROC-AUC tests may also be real.</p>
   <p><b>Result:</b> ALS gives better recommendations, but its results for separating real and simulated access are mixed.</p>
 
   <h3>Sequence model: where will a user log in next?</h3>
-  <p>A gated recurrent unit (GRU) is a neural network that learns from sequences. Here, it predicts the next <b>different</b> computer from the user and their earlier logins. Back-to-back logins to the same computer are combined, leaving 39.6 million logins. The GRU was trained on days 1–21 and tested on 1,129,890 predictions from day 22 onwards. This is a limited form of <b>behavioural cloning</b>: it learns from recorded behaviour but does not act in a simulator.</p>
+  <p>A gated recurrent unit (GRU) is a neural network that learns from sequences. Here, it predicts the next <b>different</b> computer from the user and their earlier logins. Back-to-back logins to the same computer are combined, leaving {{NUM:gru_logins}} logins. The GRU was trained on days 1–21 and tested on {{NUM:gru_predictions}} predictions from day 22 onwards. This is a limited form of <b>behavioural cloning</b>: it learns from recorded behaviour but does not act in a simulator.</p>
   <div class="chart">
     <div class="chart-title">Correct first predictions (top-1 accuracy)</div>
-    <div class="groups" id="gru-chart" data-chart='{"type": "grouped", "categories": ["Most-used", "Markov", "GRU"], "names": ["Top-1 accuracy"], "values": [[60.7, 62.8, 70.8]]}'></div>
+    <div class="groups" id="gru-chart" data-chart='{"type": "grouped", "categories": ["Most-used", "Markov", "GRU"], "names": ["Top-1 accuracy"], "values": {{JSON:gru}}, "digits": 1}'></div>
   </div>
-  <div class="tbl"><table>
-    <thead><tr><th>Method</th><th class="n">Top-1 accuracy</th><th class="n">Top-10 accuracy</th></tr></thead>
-    <tbody>
-      <tr><td>User's most-used computers</td><td class="n">60.7%</td><td class="n">95.0%</td></tr>
-      <tr><td>Markov (previous → next computer)</td><td class="n">62.8%</td><td class="n">95.4%</td></tr>
-      <tr><td><b>GRU</b></td><td class="n best">70.8%</td><td class="n best">96.2%</td></tr>
-    </tbody>
-  </table></div>
-  <p><b>Result:</b> the GRU is 8.0 percentage points better than Markov for the first prediction, but only 0.8 points better for the top 10. Its training loss fell from 1.982 to 0.858 and then 0.770 over three rounds (epochs). Its perplexity, which measures prediction uncertainty, is 3.4 (lower is better). The test uses at most 200 predictions per user, so busy users may only be tested on the start of the period. <b>The GRU has not been tested for attack detection.</b></p>
+  {{TABLE:gru}}
+  <p><b>Result:</b> for the first prediction, the GRU is {{NUM:gru_gain_1}} percentage points better than Markov. For the top 10, it is {{NUM:gru_gain_10}} points better. Its training loss over three rounds (epochs) is {{NUM:gru_losses}}. Its perplexity, which measures prediction uncertainty, is {{NUM:gru_perplexity}} (lower is better). The test uses at most 200 predictions per user, so busy users may only be tested on the start of the period. For a separate attack detection test, see <a href="#checks">Extra checks</a>.</p>
 
   <h3>Second anomaly detector</h3>
   <p>This detector uses user and entity behaviour analytics (UEBA): it compares activity with each user's normal behaviour and with patterns learned across users. It is also an Isolation Forest, but uses a different set of 12 features, including ALS affinity scores. Days 1–14 train its ALS model, and days 8–14 provide each user's normal values. The detector was trained on days 15–21 (50,037 user-days) and tested on days 22–28 (51,023 user-days).</p>
@@ -357,64 +453,56 @@ dev = sign(z) × log(1 + |z|)</pre>
   <p>Simulated attacks were added to the same 300 user-days, one scenario at a time. <b>Lateral movement</b> added 5–15 new computers at hours 0–5. <b>Stealthy takeovers</b> added 1–3 new computers at hours 9–16. The chart shows the share of attacks found in the top 1%, or about 511 user-days in total.</p>
   <div class="chart">
     <div class="chart-title">Attacks caught in the top 1% by the second detector and simple rules</div>
-    <div class="groups" id="ueba-chart" data-chart='{"type": "grouped", "categories": ["Lateral movement", "Stealthy takeover"], "names": ["Count new computers", "Count new low-affinity computers", "UEBA model"], "values": [[100, 12.7], [97.3, 23], [97.7, 21]]}'></div>
+    <div class="groups" id="ueba-chart" data-chart='{"type": "grouped", "categories": ["Lateral movement", "Stealthy takeover"], "names": ["Count new computers", "Count new low-affinity computers", "UEBA model"], "values": {{JSON:ueba}}, "digits": 1}'></div>
     <div class="legend"><span><i class="k-a"></i>Count new computers</span><span><i class="k-b"></i>Count new low-affinity computers</span><span><i class="k-c"></i>UEBA model</span></div>
   </div>
-  <div class="tbl"><table>
-    <thead><tr><th>Scenario</th><th>Method</th><th class="n">ROC-AUC</th><th class="n">Caught in top 1%</th></tr></thead>
-    <tbody>
-      <tr><td>Lateral movement</td><td>UEBA model</td><td class="n">0.999</td><td class="n">97.7%</td></tr>
-      <tr><td>Lateral movement</td><td>Count new computers</td><td class="n">0.999</td><td class="n best">100.0%</td></tr>
-      <tr><td>Lateral movement</td><td>Count new low-affinity computers</td><td class="n">0.999</td><td class="n">97.3%</td></tr>
-      <tr><td>Stealthy takeover</td><td>UEBA model</td><td class="n">0.925</td><td class="n">21.0%</td></tr>
-      <tr><td>Stealthy takeover</td><td>Count new computers</td><td class="n best">0.954</td><td class="n">12.7%</td></tr>
-      <tr><td>Stealthy takeover</td><td>Count new low-affinity computers</td><td class="n">0.921</td><td class="n best">23.0%</td></tr>
-    </tbody>
-  </table></div>
+  {{TABLE:ueba}}
   <p><b>Result:</b> this detector does not consistently beat the simple rules. An earlier version caught 91.3% of lateral-movement attacks (ROC-AUC 0.998) and 6.7% of stealthy takeovers (ROC-AUC 0.875). The detector was then changed after these results were seen, and tested on the same week and victim user-days. The 0.05 affinity limit was also chosen after looking at similar simulated access. <b>Its final results are likely optimistic.</b></p>
-  <h3>Comparison with v3 alerts</h3>
-  <p>In the original data, 10 of the second detector's 20 highest-scoring user-days also appear in v3's 68 alerts. U4075 takes up 6 of the 20 but has no v3 alerts. The two lists use different time periods and alert limits, so <b>this is not a controlled comparison, and the overlap does not prove that the alerts are correct</b>.</p>
+  <h3>Comparison with v3</h3>
+  <p>U4075 takes up 6 of the second detector's top 20 user-days in the original data. This version of the detector uses a different test from v3, so their scores should not be compared. The <a href="#final">final test</a> compares an updated UEBA detector with v3 on the same attacks. Its history and reference data use only earlier days.</p>
   <details><summary>The second detector's 20 highest-scoring user-days (days 1–28)</summary>{{TABLE:ueba20}}</details>
-  <div class="callout"><b>Do not compare this detector's attack results directly with v3's.</b> The tests use different attacks, accounts and time periods.</div>
+  <div class="callout"><b>Do not compare the results in this section with the final test.</b> They use different attacks, accounts and time periods.</div>
 </section>
 
 <section id="limits">
-  <div class="eyebrow">14 · Limitations</div>
+  <div class="eyebrow"></div>
   <h2>What these results do not show</h2>
   <h3>Testing</h3>
   <ul>
-    <li><b>Performance on real attacks is unknown.</b> There are no attack labels, and the simulations are simplified. Some features directly measure the activity added by the simulations.</li>
-    <li><b>The chosen versions have not been tested on untouched data.</b> v3 was chosen using its test period. The second detector was changed after its test results were seen.</li>
-    <li><b>Some comparisons are missing.</b> v1–v3 were not compared with simple rules, and other anomaly detection algorithms were not tested.</li>
-    <li><b>Some test groups are small.</b> There are 25 attacks for each ordinary-user size and 15 on routine accounts. The results come from single runs without confidence intervals.</li>
+    <li><b>Performance on real attacks is unknown.</b> There are no attack labels, so precision, F1 and the false-positive rate for real attacks cannot be measured. The simulated attacks are simplified, and some features directly measure what they add.</li>
+    <li><b>The main measure depends on the chosen attacks.</b> Each of the nine types counts equally, but this may not match how often they happen. A different mix could change which detector does best.</li>
+    <li><b>The confidence intervals are limited.</b> They allow for repeated attacks on the same accounts, but not for other networks, time periods or attack types. The final test uses only one trained model for each detector.</li>
+    <li><b>There are few routine accounts.</b> The final test includes {{NUM:final_routine_accounts}}, and their administrator role is not confirmed.</li>
+    <li><b>Days 42–69 are no longer independent.</b> Changes based on their results need a new test on later days.</li>
+    <li><b>The extra checks use validation data only.</b> They are ideas to test further, not independent results.</li>
   </ul>
   <h3>Models</h3>
   <ul>
-    <li><b>Attacks may already be in the training data.</b> This can make similar activity look more normal, especially if attacks are common or similar. Analyst triage could help remove confirmed attacks, but missed attacks could remain.</li>
-    <li><b><a href="#new-foreign"><code>new_foreign</code></a> is unreliable.</b> Its effect on v3's results has not been measured.</li>
-    <li><b>v3 has blind spots.</b> It gives low priority to attacks that reach fewer than two new computers and is weaker than v1 on routine accounts.</li>
+    <li><b>v3 is only slightly better than a simple rule.</b> It creates more real alerts than Rule 2 when both use their validation alert limits.</li>
+    <li><b>v3 has blind spots.</b> It gives low priority to days with fewer than two new computers. It misses most slow attacks, attacks using one new computer, and attacks that use familiar computers at night.</li>
+    <li><b>Likely owners are estimates.</b> They are based on earlier logins, not ownership records. Many new computers have an unknown owner.</li>
+    <li><b>Attacks may be in the training data.</b> This can make similar activity look normal. Reviewed decisions can help remove confirmed attacks, but some may still be missed. No decisions have been recorded yet.</li>
+    <li><b>The second anomaly detector was first developed using its test results.</b> The final test uses the fixed test plan, but the results in Additional experiments are likely optimistic.</li>
   </ul>
   <h3>Data and live use</h3>
   <ul>
-    <li><b>The data is limited.</b> It covers one network for 28 days, with only successful logins and some servers removed. "New" means new in this file, and calendar dates and clock times are assumed.</li>
-    <li><b>This is not a live system.</b> v3 processes complete days from past data, and its alert limit uses scores from the whole test period. The trained v3 model is not saved.</li>
+    <li><b>The data covers one network.</b> It includes only successful logins, and some Active Directory servers were removed. "New" means new in this data, and real dates and clock times are unknown.</li>
+    <li><b>The full download was damaged.</b> The evaluation uses a continuous section that passed its error checks. Its overlap matches the first file, but there was no separate copy of days 28–69 to compare.</li>
+    <li><b>This is not a live system.</b> It scores complete days from prepared data and does not include account, computer or change records. Security, privacy and legal reviews are still needed.</li>
   </ul>
 </section>
 
 <section id="next">
-  <div class="eyebrow">15 · Conclusion and next steps</div>
-  <h2>A useful starting point for review, not a proven attack detector</h2>
-  <p>The analysis found clear activity patterns, several accounts to review, and a way to rank unusual user-days. Among v1–v3, v3 best fits the project's goals. However, it needs a feature fix and an independent test before its performance can be confirmed.</p>
+  <div class="eyebrow"></div>
+  <h2>A tested prototype, but not proven on real attacks</h2>
+  <p>The project explores the data, fixes a feature problem and tests seven detectors using a plan saved in advance. v3 is slightly better than a simple rule in the final test, but both miss quieter attacks. The saved v3 model creates detailed alerts for analysts to review.</p>
   <h3>Next steps</h3>
   <ol>
-    <li>Fix <code>new_foreign</code>, retrain v3 and measure how its results change.</li>
-    <li>Choose settings on separate validation data, then test once on untouched data.</li>
-    <li>Compare every detector, simple rule and at least one other algorithm on the same attacks.</li>
-    <li>Repeat the simulations, report confidence intervals and measure the effect of each feature.</li>
-    <li>Test a separate detector for routine or privileged accounts.</li>
-    <li>Test whether unexpected logins identified by the GRU help detect attacks.</li>
-    <li>Use data with attack labels and matching login records.</li>
-    <li>Ask analysts to review the alerts, starting with U8060, and record their decisions.</li>
+    <li><b>Ask analysts to review the open cases.</b> Start with U8060 on days 11, 22 and 45–49. Days 11 and 22 were not scored by the saved model, so they need to be added to the case log. Also review the random sample without alerts.</li>
+    <li><b>Test with real attack labels.</b> LANL's <a href="https://csr.lanl.gov/data/cyber1/">Comprehensive, Multi-Source Cyber-Security Events</a> dataset includes red-team events. Use its labels only with that dataset's own login records.</li>
+    <li><b>Choose a new version using a new plan.</b> Consider extra alerts for quiet attacks and the feature changes in <a href="#checks">Extra checks</a>. Then run one new test on data from day 70 onwards.</li>
+    <li><b>Include Rule 2 in the next plan.</b> It is simple and performs almost as well as v3.</li>
+    <li><b>Prepare for live use.</b> Connect account, computer, change and security records. Then run in shadow mode, with checks but no analyst alerts, and review the results.</li>
   </ol>
 </section>
 
@@ -427,18 +515,20 @@ dev = sign(z) × log(1 + |z|)</pre>
     <tbody>
       <tr><td><a href="../exploration/user_stats.csv">User statistics</a>, <a href="../exploration/computer_stats.csv">computer statistics</a> and <a href="../exploration/daily_spikes.csv">daily increases</a></td><td><code>src/analyze_lanl.py</code></td></tr>
       <tr><td><a href="../features/user_features.csv">Exploratory features for each user</a></td><td><code>src/eda_features.py</code></td></tr>
-      <tr><td><a href="../anomaly_detection/alerts_top0.1pct.csv">All v3 alerts</a> and <a href="../anomaly_detection/top_users.csv">top users by highest score</a> (days 7–27, including training days)</td><td><code>src/ml_anomaly.py</code></td></tr>
+      <tr><td><a href="../evaluation/validation_options.csv">All validation options</a> and <a href="../evaluation/final_test_attacks.csv">whether each detector caught each final-test attack</a></td><td><code>src/evaluate_detectors.py</code></td></tr>
+      <tr><td><a href="../alerts/alerts.csv">All alerts from days 42–69</a>, <a href="../alerts/alert_computers.csv">computers used</a> and <a href="../alerts/case_log.csv">case log</a></td><td><code>src/score_days.py</code></td></tr>
+      <tr><td>Fixed v3's <a href="../anomaly_detection/alerts_top0.1pct.csv">68 alerts</a> and <a href="../anomaly_detection/top_users.csv">top users by highest score</a> (days 7–27, including training days), plus <a href="../anomaly_detection/ownership_fix_by_seed.csv">detection</a> and <a href="../anomaly_detection/ownership_fix_alerts.csv">alert</a> results from before and after the fix</td><td><code>src/ml_anomaly.py</code></td></tr>
       <tr><td><a href="../additional_experiments/top_alerts_test_week.csv">The second detector's top 20</a></td><td><code>src/train_ueba.py</code></td></tr>
-      <tr><td>Account charts (<a href="#cases">Section 9</a>)</td><td><code>src/deepdive_users.py</code></td></tr>
-      <tr><td>ALS and GRU results (<a href="#experiments">Section 13</a>)</td><td><code>src/train_affinity.py</code>, <code>src/train_sequence.py</code></td></tr>
+      <tr><td>Account charts (<a href="#cases">Account investigations</a>)</td><td><code>src/deepdive_users.py</code></td></tr>
+      <tr><td>ALS and GRU prediction results (<a href="#experiments">Additional experiments</a>)</td><td><code>src/train_affinity.py</code>, <code>src/train_sequence.py</code></td></tr>
     </tbody>
   </table></div>
   <p class="small">Select any figure to open it at full size. This report is a saved snapshot and <b>does not update when the scripts are run again</b>.</p>
   <h3>References</h3>
   <ol>
     <li>A. D. Kent, "User-Computer Authentication Associations in Time," Los Alamos National Laboratory, 2014. <a href="https://doi.org/10.11578/1160076">doi:10.11578/1160076</a>. Released under CC0 1.0.</li>
-    <li>A. Hagberg, A. Kent, N. Lemons and J. Neil, "Credential hopping in authentication graphs," <i>2014 International Conference on Signal-Image Technology Internet-Based Systems (SITIS)</i>, IEEE Computer Society, November 2014.</li>
-    <li>F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," <i>IEEE International Conference on Data Mining (ICDM)</i>, 2008.</li>
-    <li>Y. Hu, Y. Koren and C. Volinsky, "Collaborative Filtering for Implicit Feedback Datasets," <i>IEEE International Conference on Data Mining (ICDM)</i>, 2008.</li>
+    <li>A. Hagberg, N. Lemons, A. Kent and J. Neil, "Connected Components and Credential Hopping in Authentication Graphs," <i>2014 Tenth International Conference on Signal-Image Technology and Internet-Based Systems (SITIS)</i>, IEEE, 2014. <a href="https://doi.org/10.1109/SITIS.2014.95">doi:10.1109/SITIS.2014.95</a>. LANL lists this paper under a shorter title.</li>
+    <li>F. T. Liu, K. M. Ting and Z.-H. Zhou, "Isolation Forest," <i>2008 Eighth IEEE International Conference on Data Mining (ICDM)</i>, pp. 413–422. <a href="https://doi.org/10.1109/ICDM.2008.17">doi:10.1109/ICDM.2008.17</a></li>
+    <li>Y. Hu, Y. Koren and C. Volinsky, "Collaborative Filtering for Implicit Feedback Datasets," <i>2008 Eighth IEEE International Conference on Data Mining (ICDM)</i>, pp. 263–272. <a href="https://doi.org/10.1109/ICDM.2008.22">doi:10.1109/ICDM.2008.22</a></li>
   </ol>
 </section>
