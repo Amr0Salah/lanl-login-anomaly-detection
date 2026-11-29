@@ -1,0 +1,60 @@
+name: Publish report
+
+# Pull requests: check that the site can be built, but do not publish it.
+# Changes on main: build the site and publish it to GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "results/**"
+      - "src/build_site.py"
+      - "src/paths.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "results/**"
+      - "src/build_site.py"
+      - "src/paths.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Collect the report files
+        run: python3 src/build_site.py
+
+      - name: Save the site for publishing
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    # Publish one version at a time, and let a running publish finish
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
