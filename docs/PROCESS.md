@@ -277,3 +277,18 @@ Earlier versions were not recreated because the full set was not available. Some
 - **Extra alerts for quiet attacks were tested on validation data.** Adding a separate forest raised v3's average recall from 61.7% to 70.0%, but doubled the number of alerts. v3 with a 1% limit caught 67.3%, with about the same number of alerts. This method needs a new independent test.
 - **The GRU's surprise score was also tested on validation data.** Alone, it caught 16.2% of attacks on average, despite a ROC-AUC of 0.956. It caught more slow attacks than v3 (34.6% compared with 9.2%). Adding 0.5% extra alerts to v3 raised the average to 68.2%. The separate forest reached 70.0% with the same number of alerts.
 - **LANL's labelled attack dataset was not downloaded.** Its download form asks for an email address and how the data will be used. LANL's page does not say whether its IDs match this project's data. Its labels must be used only with its own login records.
+
+## 12. Planning MLOps on GitHub
+
+**30 November 2026**
+
+**Goal:** plan automated tests and manual evaluation and training on GitHub, without deployment. **This phase only added the plan and rules. No workflows were built and no candidates were tested.**
+
+- **v3 only needs `pair_days.parquet` (16 MB)** for training and evaluation. On a Mac, preparing the data, ALS and attacks took about 48 seconds. Training and evaluating v3 took less than two seconds in total. This has not been timed on GitHub.
+- **Training v3 again without any changes gave exactly the same scores.** Training should therefore run only after an approved change.
+- **Small gains can be due to chance.** Across five model seeds, v3's validation recall varied by 1.2 points. A new model must therefore be at least 1 point better and pass the other promotion rules.
+- **A few routine accounts could affect the result too much.** Only 12 can be attacked on days 56–69, and one could change the main score by up to 0.93 points. A rule was added so that the average for the other eight attack types cannot fall. This check only counted accounts and did not train or score a model.
+- **MLflow's saved file links broke after its data was moved.** They used full folder paths, which could also reveal a username. A temporary MLflow server fixed this in a local test. After the move, an old file could be opened, and a new run could be added. This has not been tested on GitHub.
+- **The final review found gaps in the plan.** It now explains how to add the first champion, reuse a saved candidate, rebuild one if its artifact has expired, and count repeated comparisons. GitHub workflows will use Ubuntu 24.04, because Python 3.14.0 was not listed for 26.04.
+- **The rules and first three candidates were approved before any candidate was tested.** The comparison will use days 42–69, which were already analysed, so it is **not a new independent test**. Days 70–232 remain unused.
+- **The MIT License was chosen** for the code and trained models. LANL's data stays under CC0.
