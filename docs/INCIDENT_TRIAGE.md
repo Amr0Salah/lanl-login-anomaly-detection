@@ -310,6 +310,8 @@ Because attacks are rare, a small random sample may not contain any. **Finding n
 6. Run the new model in shadow mode, then get approval before release.
 7. Monitor the results and keep the previous version available in case it needs to be restored.
 
+**The planned CT workflow is only an example and does not replace these steps.** The [MLOps plan](MLOPS_PLAN.md) lets CT replace the champion model in the repo if it passes tests with simulated attacks. This **does not approve the model for real use**. Real use still needs an independent test, shadow mode and human approval.
+
 Do not retrain automatically after every decision. Incorrect or deliberately misleading labels could weaken the model. Review labels before using them, and have a second person check important or uncertain cases.
 
 **Isolation Forest does not learn from labels.** For this model, labels help clean the data, choose settings and measure results. With enough reliable and varied examples of attacks and normal activity, a supervised model could also be tested. It should run **alongside** anomaly detection, because it may miss new types of attack.

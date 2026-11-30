@@ -37,6 +37,7 @@ Process: what was tried, what changed and why (when useful).
 | `als` | ALS recommendations |
 | `gru` | GRU next-computer prediction |
 | `ueba` | Second UEBA detector |
+| `mlops` | CI, CE, CT, MLflow and the champion model |
 | `report` | HTML report |
 | `process` | Project process record |
 
@@ -61,7 +62,7 @@ Use one scope per commit. Add a new scope only for a new part of the project, an
 5. **Commit tests with the code they check.** Use `test` only when adding tests without changing the code.
 6. **Update public documentation with the change it describes**, unless it is a separate piece of work.
 7. **Update `docs/PROCESS.md` in its own commit at the end of each piece of work.** Explain what was tried, what changed and why. Keep earlier entries. If one is wrong, add a dated correction.
-8. **Never commit** raw or prepared data, trained models, passwords, API keys, `.venv/` or ignored local files. Do not use `git add -f` to include ignored files.
+8. **Never commit** raw or prepared data, trained models (except the two [champion files](#champion-model)), passwords, API keys, `.venv/` or ignored local files. Do not use `git add -f` to include ignored files.
 
 ## Before each commit
 
@@ -79,6 +80,26 @@ Use one scope per commit. Add a new scope only for a new part of the project, an
 - **Do not backdate commits.** Commit dates should show when the commits were made.
 - Commit only approved work. **Pushing and publishing need separate approval.**
 - After important milestones, consider adding a tag, such as `v0.1.0`.
+
+## Champion model
+
+The [MLOps plan](docs/MLOPS_PLAN.md) allows **only these two model files** in Git:
+
+- `models/champion/model.joblib`
+- `models/champion/model.json`
+
+Always commit them together. They can only be changed in these ways:
+
+| Change | How |
+|---|---|
+| **Add the first champion or restore an earlier one** | Use a reviewed pull request. Explain the reason in the commit body. |
+| **Promote a new champion** | A maintainer starts CT on `main`. CT can commit both files directly to `main` **only if every promotion rule passes**. This is an exception to the review and push rules above. |
+
+- CT commits use `github-actions[bot]` and the `results(mlops)` type and scope. They must include the run link, main results and limits. **Do not include personal email addresses or AI attribution.**
+- CT must stop if `main` has changed since the run started. **It must never force-push.**
+- Approved CT and CE runs can update the MLflow history in its GitHub Release. Publishing new data still needs separate approval.
+- Changes to promotion rules, benchmarks or candidates need a reviewed pull request **before the candidate is tested**.
+- A promotion is not a deployment and **does not approve the model for real use**.
 
 ## Example: fixing `new_foreign`
 
