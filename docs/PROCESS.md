@@ -292,3 +292,16 @@ Earlier versions were not recreated because the full set was not available. Some
 - **The final review found gaps in the plan.** It now explains how to add the first champion, reuse a saved candidate, rebuild one if its artifact has expired, and count repeated comparisons. GitHub workflows will use Ubuntu 24.04, because Python 3.14.0 was not listed for 26.04.
 - **The rules and first three candidates were approved before any candidate was tested.** The comparison will use days 42–69, which were already analysed, so it is **not a new independent test**. Days 70–232 remain unused.
 - **The MIT License was chosen** for the code and trained models. LANL's data stays under CC0.
+
+## 13. Building CI
+
+**30 November 2026**
+
+**Goal:** check code changes automatically on GitHub (phase 1 of the MLOps plan). **No candidate was trained or tested on the real data.**
+
+- **The first GitHub run passed in 59 seconds** on Ubuntu 24.04 and Python 3.14.0. All 64 tests passed: the 26 existing tests and 38 new ones. All the locked packages needed on Linux installed, including MLflow. MLflow itself has not been used on GitHub yet.
+- **A gap in the file protection was fixed.** The plan compared frozen files with checksums in `frozen_settings.json`. One pull request could have changed both and still passed. The checks now also protect that file and the final test results. The promotion rules did not change.
+- **The checks caught all 11 problems added on purpose** in temporary copies on a Mac. These included changed evaluation files, broken code, blocked days, overlapping periods, a promotion rule that was easier to pass, and an incorrect champion checksum. These failures were not repeated on GitHub.
+- **The example uses made-up data.** It trains two small models, simulates all nine attack types and makes a promotion decision. Its confidence interval is made up, because phase 3 will add the code that calculates it. The example does not measure the real model's performance.
+- **There is no champion yet.** CI allows this until phase 2. It checks the champion's checksum without loading the model.
+- **Ruff only looks for likely errors.** It found no serious errors in the existing code. One rule is ignored because it only found five harmless f-strings in older scripts.
