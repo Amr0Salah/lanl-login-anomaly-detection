@@ -1,0 +1,10 @@
+{
+ "id": "phase1-days-56-69",
+ "history_days": [0, 6],
+ "limit_days": [42, 55],
+ "comparison_days": [56, 69],
+ "attack_seeds": [2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009],
+ "alert_limit_percent": 0.5,
+ "other_alert_limits_percent": [0.1, 1.0],
+ "bootstrap_samples": 2000
+}

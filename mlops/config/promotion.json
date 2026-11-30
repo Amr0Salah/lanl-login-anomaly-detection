@@ -1,0 +1,9 @@
+{
+ "minimum_gain_points": 1.0,
+ "minimum_gain_without_routine_accounts_points": 0.0,
+ "confidence_level_percent": 95,
+ "interval_must_be_above_points": 0.0,
+ "maximum_alert_increase_percent": 10.0,
+ "maximum_drop_for_one_attack_type_points": 3.0,
+ "maximum_attempts": 10
+}
