@@ -1,0 +1,6 @@
+# Find likely errors only. Code style is not checked.
+target-version = "py314"
+
+[lint]
+select = ["E9", "F"]
+ignore = ["F541"]  # harmless: f-strings without placeholders in older scripts
