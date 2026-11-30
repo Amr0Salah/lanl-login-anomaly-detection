@@ -39,6 +39,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 | [Technical documentation](docs/DOCUMENTATION.md) | Data, methods, settings, full results and limitations |
 | [Test plan](docs/EVALUATION_PLAN.md) | Rules for choosing settings and running the final test, written in advance |
 | [Incident triage guide](docs/INCIDENT_TRIAGE.md) | Proposed process for reviewing alerts and using the results to improve the model |
+| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **The workflows have not been built yet.** |
 | [Project process](docs/PROCESS.md) | What was tried, what changed and why |
 | [Commit rules](CONTRIBUTING.md) | How changes are committed in this project |
 | [Data guide](data/README.md) | How to get and prepare the data |
@@ -64,6 +65,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 │   ├── DOCUMENTATION.md
 │   ├── EVALUATION_PLAN.md
 │   ├── INCIDENT_TRIAGE.md
+│   ├── MLOPS_PLAN.md
 │   └── PROCESS.md
 ├── models/                       Trained models (not included in Git)
 ├── results/
