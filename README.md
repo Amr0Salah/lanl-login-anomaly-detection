@@ -39,7 +39,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 | [Technical documentation](docs/DOCUMENTATION.md) | Data, methods, settings, full results and limitations |
 | [Test plan](docs/EVALUATION_PLAN.md) | Rules for choosing settings and running the final test, written in advance |
 | [Incident triage guide](docs/INCIDENT_TRIAGE.md) | Proposed process for reviewing alerts and using the results to improve the model |
-| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **The workflows have not been built yet.** |
+| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **Only CI has been built so far.** |
 | [Project process](docs/PROCESS.md) | What was tried, what changed and why |
 | [Commit rules](CONTRIBUTING.md) | How changes are committed in this project |
 | [Data guide](data/README.md) | How to get and prepare the data |
@@ -53,8 +53,13 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 ├── CONTRIBUTING.md              Commit rules
 ├── LICENSE                       MIT License for the code and trained models
 ├── requirements.txt              Python packages
+├── requirements-mlops.in         Main packages for CI, CE and CT
+├── requirements-mlops.txt        All their packages, with exact versions and checksums
+├── ruff.toml                     Settings for finding likely code errors
 ├── .gitignore
-├── .github/workflows/pages.yml  Publishes the report to GitHub Pages
+├── .github/workflows/
+│   ├── ci.yml                    Tests the code automatically
+│   └── pages.yml                 Publishes the report to GitHub Pages
 ├── data/                         Data files are not included in Git
 │   ├── README.md
 │   ├── raw/                      Original .bz2 file
@@ -67,6 +72,11 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 │   ├── INCIDENT_TRIAGE.md
 │   ├── MLOPS_PLAN.md
 │   └── PROCESS.md
+├── mlops/
+│   ├── config/                   Candidate, benchmark and promotion settings
+│   ├── settings.py               Load and check the settings
+│   ├── checks.py                 Check the protected files and champion
+│   └── promote.py                Apply the promotion rules (does not change any files)
 ├── models/                       Trained models (not included in Git)
 ├── results/
 │   ├── README.md
@@ -168,6 +178,29 @@ When changes to `results/` reach `main`, GitHub Actions publishes the saved repo
 The ALS, GRU and second UEBA training scripts print their metrics but do not save them. Earlier metrics are in the [recorded results](results/additional_experiments/run_2026-11-24.md). To keep new metrics, save the script output separately.
 
 Only load `.joblib` files from sources you trust, because loading one can run code.
+
+## Automated checks (CI)
+
+[CI](.github/workflows/ci.yml) runs on pull requests to `main` and pushes to `main`. It checks the protected evaluation files, settings and champion, then runs Ruff and all the tests. **The tests use made-up data, and CI never loads a saved model.** It does not test the real model's performance.
+
+To run the same checks on your computer, use a separate environment with Python 3.14:
+
+```zsh
+python3.14 -m venv .venv-mlops
+.venv-mlops/bin/python -m pip install --require-hashes --only-binary :all: -r requirements-mlops.txt
+.venv-mlops/bin/python -m pip check
+.venv-mlops/bin/python -m mlops.checks protected
+.venv-mlops/bin/ruff check .
+.venv-mlops/bin/python -m mlops.checks settings
+.venv-mlops/bin/python -m mlops.checks champion
+.venv-mlops/bin/python -m unittest discover -s tests
+```
+
+To change a package, edit `requirements-mlops.in`. Then use [uv](https://docs.astral.sh/uv/) to rebuild the full list. **Do not edit `requirements-mlops.txt` by hand.**
+
+```zsh
+uv pip compile requirements-mlops.in --universal --python-version 3.14 --generate-hashes -o requirements-mlops.txt
+```
 
 ## Data and licence
 

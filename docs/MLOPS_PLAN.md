@@ -98,6 +98,8 @@ mlops/
 │   ├── candidate.json        Candidate settings (changed by pull request)
 │   ├── benchmark.json        Days and attack seeds used for comparison
 │   └── promotion.json        Promotion rules
+├── settings.py               Load and check the settings
+├── checks.py                 Check the protected files and champion
 ├── train.py                  Train and save a candidate
 ├── evaluate.py               Shared by CE and CT
 ├── promote.py                Apply the rules and prepare the new champion
@@ -107,9 +109,11 @@ models/champion/
 ├── model.joblib
 └── model.json
 tests/
-├── fixtures/                 Small made-up data for CI
+├── made_up_data.py           Create small made-up data for CI
 └── test_mlops_*.py
-requirements-mlops.txt        Pinned packages, including MLflow but not torch
+requirements-mlops.in         Main packages, including MLflow but not torch
+requirements-mlops.txt        All packages, with exact versions and checksums
+ruff.toml                     Ruff settings
 ```
 
 The new files are outside `results/`, so **model promotion won't republish the report**.
@@ -127,7 +131,7 @@ All workflows must use `ubuntu-24.04` and Python 3.14.0. Don't use `ubuntu-lates
 | 1 | Install the pinned packages and run `pip check` |
 | 2 | Check the code for common errors with Ruff |
 | 3 | Run the 26 existing tests and the new MLOps tests |
-| 4 | Check that the frozen files still match their saved checksums |
+| 4 | Check that the frozen files, their saved checksums and the final test results have not changed |
 | 5 | Check that the settings files are valid, with no overlapping periods or blocked days |
 | 6 | Train, evaluate and make promotion decisions using **small, made-up data** |
 | 7 | Check the champion's checksum against `model.json`, without loading the model |
@@ -472,6 +476,7 @@ The maintainer approved these decisions on 30 November 2026, **before any candid
 | Date | Change | Reason | Candidate results already seen? |
 |---|---|---|---|
 | 30 November 2026 | First approved version | — | No |
+| 30 November 2026 | CI also protects `frozen_settings.json` and the final test results | Otherwise, one pull request could change a frozen file and its saved checksum together and still pass CI. This does not change the promotion rules. | No |
 
 ## Sources
 

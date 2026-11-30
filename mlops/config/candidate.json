@@ -1,0 +1,23 @@
+{
+ "id": "1-more-training-data",
+ "model": "v3",
+ "training_days": [7, 41],
+ "features": [
+  "log_events",
+  "hours_active",
+  "night_share",
+  "hub_share",
+  "dev_computers",
+  "dev_new_computers",
+  "dev_new_single_touch",
+  "dev_new_foreign",
+  "dev_new_to_network",
+  "dev_new_unmanaged",
+  "computers_vs_own_avg",
+  "new_vs_own_avg"
+ ],
+ "minimum_new_computers": 2,
+ "trees": 300,
+ "rows_per_tree": 4096,
+ "seed": 0
+}
