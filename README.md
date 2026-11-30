@@ -50,6 +50,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 .
 ├── README.md
 ├── CONTRIBUTING.md              Commit rules
+├── LICENSE                       MIT License for the code and trained models
 ├── requirements.txt              Python packages
 ├── .gitignore
 ├── .github/workflows/pages.yml  Publishes the report to GitHub Pages
@@ -170,7 +171,7 @@ Only load `.joblib` files from sources you trust, because loading one can run co
 
 The data is *User-Computer Authentication Associations in Time* by A. D. Kent, Los Alamos National Laboratory, 2014 ([doi:10.11578/1160076](https://doi.org/10.11578/1160076)). LANL releases it under CC0 1.0. See the [full references](docs/DOCUMENTATION.md#13-references).
 
-**No licence has been chosen for this project's code.** The dataset's licence does not apply to the code.
+**This project's code and any trained models it publishes use the [MIT License](LICENSE).** The LANL data stays under CC0 1.0.
 
 ### Notes on AI usage
 Anthropic Claude was used as a coding agent to support in developing this project.
