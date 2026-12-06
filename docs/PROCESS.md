@@ -318,3 +318,10 @@ Earlier versions were not recreated because the full set was not available. Some
 - **The Linux comparison runs on GitHub,** after the champion is merged and the data is published. It is a manual CI job on `main`, because pull request checks must never load a model.
 - **Different platforms might change the last digits of some scores.** The check therefore also compares scores rounded to 10 decimal places. It passes if every score is identical, or if the rounded scores and every alert match. It says which of the two happened. Any other difference fails.
 - **The data release was prepared but not published.** The data has only numbers for users and computers, which LANL had already used in place of names. Publishing it needs approval just before it happens. The download step checks the file size and checksum, and never replaces a different local file.
+
+**Update, later on 6 December 2026:** after approval, `mlops-data-v1` was published, and CI was started by hand on `main` to run the Linux check.
+
+- **A fresh download of the release matched** the approved size and checksum, on a Mac and on GitHub.
+- **The Linux check passed, but not every score was identical.** On Ubuntu 24.04 (x86_64), the champion scored the same 162,463 user-days. Scores matched to 10 decimal places, and all 661 alerts matched `results/alerts/alerts.csv`. Some scores differed only in their last digits from those on the Mac (arm64). **It passed because of the rounded comparison**, which was added before this run for this reason.
+- **Exact score checksums should only be compared between runs on the same platform.** CT trains and scores on GitHub's Linux runner, so the plan's rule for a rebuilt candidate can still require an exact match there. Scores from a Mac should not be compared with GitHub's using the exact checksum.
+- **Phase 2 is finished.** No candidate has been trained or tested.
