@@ -39,7 +39,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 | [Technical documentation](docs/DOCUMENTATION.md) | Data, methods, settings, full results and limitations |
 | [Test plan](docs/EVALUATION_PLAN.md) | Rules for choosing settings and running the final test, written in advance |
 | [Incident triage guide](docs/INCIDENT_TRIAGE.md) | Proposed process for reviewing alerts and using the results to improve the model |
-| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **Only CI has been built so far.** |
+| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **CI and the champion have been added so far.** |
 | [Project process](docs/PROCESS.md) | What was tried, what changed and why |
 | [Commit rules](CONTRIBUTING.md) | How changes are committed in this project |
 | [Data guide](data/README.md) | How to get and prepare the data |
@@ -76,8 +76,12 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 │   ├── config/                   Candidate, benchmark and promotion settings
 │   ├── settings.py               Load and check the settings
 │   ├── checks.py                 Check the protected files and champion
+│   ├── data.py                   Download and check the approved data release
+│   ├── champion.py               Create champion 1 and check its scores
+│   ├── data_release_notes.md     Notes published with the data release
 │   └── promote.py                Apply the promotion rules (does not change any files)
 ├── models/                       Trained models (not included in Git)
+│   └── champion/                 The current MLOps model and its details (included in Git)
 ├── results/
 │   ├── README.md
 │   ├── exploration/              Data analysis
@@ -181,7 +185,9 @@ Only load `.joblib` files from sources you trust, because loading one can run co
 
 ## Automated checks (CI)
 
-[CI](.github/workflows/ci.yml) runs on pull requests to `main` and pushes to `main`. It checks the protected evaluation files, settings and champion, then runs Ruff and all the tests. **The tests use made-up data, and CI never loads a saved model.** It does not test the real model's performance.
+[CI](.github/workflows/ci.yml) runs on pull requests to `main` and pushes to `main`. It checks the protected evaluation files, settings and champion, then runs Ruff and all the tests. **The tests use made-up data, and these checks never load a saved model.** They do not test the real model's performance.
+
+Starting CI by hand on `main` (**Actions → CI → Run workflow**) also runs `champion-scores` on Linux. It downloads the approved data, loads the champion and checks that its scores for days 42–69 match the published v3.
 
 To run the same checks on your computer, use a separate environment with Python 3.14:
 
@@ -201,6 +207,21 @@ To change a package, edit `requirements-mlops.in`. Then use [uv](https://docs.as
 ```zsh
 uv pip compile requirements-mlops.in --universal --python-version 3.14 --generate-hashes -o requirements-mlops.txt
 ```
+
+## Champion model and data release
+
+`models/champion/` holds the model used by CE and CT. **Champion 1 is the published v3, saved again in a compressed file (4.7 MB instead of 15.3 MB).** The model itself is unchanged: on days 42–69 it gives exactly the same scores and the same 661 alerts. `model.json` records its checksum, settings, alert limit, data version and score checks.
+
+The report and `src/score_days.py` still use the published v3 in `models/v3_detector.joblib`. **A later champion's results must not be presented as the published v3's results.**
+
+CE and CT use `pair_days.parquet` from the `mlops-data-v1` GitHub Release. It has daily login counts for each user and computer on days 0–69. To get it and check it:
+
+```zsh
+.venv-mlops/bin/python -m mlops.data download
+.venv-mlops/bin/python -m mlops.champion compare
+```
+
+`download` never replaces a different local file. The second command loads the champion, so only run it on trusted files from `main`.
 
 ## Data and licence
 
