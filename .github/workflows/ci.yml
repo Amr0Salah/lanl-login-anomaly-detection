@@ -1,6 +1,7 @@
 name: CI
 
-# Tests the code using made-up data. It never loads or saves a model.
+# Tests the code using made-up data. Pull request and push checks never load or save a model.
+# Starting CI by hand on main also checks the champion's scores on Linux (job: champion-scores).
 # Use pull_request, NOT pull_request_target, so code from forks cannot get write access.
 on:
   pull_request:
@@ -56,3 +57,35 @@ jobs:
 
       - name: Run the tests, including the example with made-up data
         run: python -m unittest discover -s tests -v
+
+  # Loads the champion, so it only runs when started by hand on main, using trusted files.
+  # It downloads the approved data release and checks that every score matches model.json.
+  champion-scores:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.14.0"
+
+      - name: Install the locked packages
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r requirements-mlops.txt
+          python -m pip check
+
+      - name: Check the champion's checksum before loading it
+        run: python -m mlops.checks champion
+
+      - name: Download and check the approved data
+        run: python -m mlops.data download
+
+      - name: Compare the champion's scores with the published v3
+        run: python -m mlops.champion compare

@@ -1,0 +1,10 @@
+{
+ "repository": "Amr0Salah/lanl-login-anomaly-detection",
+ "release": "mlops-data-v1",
+ "file": "pair_days.parquet",
+ "bytes": 16139656,
+ "sha256": "15726bb05295ce41a46e4a7fc450864e2612068875f75a2e33510be0e63cae66",
+ "days": [0, 69],
+ "licence": "CC0-1.0",
+ "source": "https://doi.org/10.11578/1160076"
+}
