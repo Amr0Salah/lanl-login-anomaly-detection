@@ -40,3 +40,5 @@ kaggle.json
 
 #local WIP documentaiton
 /WIP
+# MLOps run output (CE and CT results)
+/mlops-output/
