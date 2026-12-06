@@ -318,3 +318,15 @@ Earlier versions were not recreated because the full set was not available. Some
 - **The Linux comparison runs on GitHub,** after the champion is merged and the data is published. It is a manual CI job on `main`, because pull request checks must never load a model.
 - **Different platforms might change the last digits of some scores.** The check therefore also compares scores rounded to 10 decimal places. It passes if every score is identical, or if the rounded scores and every alert match. It says which of the two happened. Any other difference fails.
 - **The data release was prepared but not published.** The data has only numbers for users and computers, which LANL had already used in place of names. Publishing it needs approval just before it happens. The download step checks the file size and checksum, and never replaces a different local file.
+
+## 15. Building CE
+
+**6 December 2026**
+
+**Goal:** evaluate the champion on GitHub without changing it (phase 3 of the MLOps plan). **No candidate was trained or tested.**
+
+- **CE needs its own data setup.** The frozen final test code puts attacks across the whole test period and has fixed training days. CE instead sets temporary alert limits on days 42–55, using real activity only, and simulates attacks only on days 56–69. It reuses the frozen feature, attack and measure functions without changing them.
+- **CE reports more than the promotion rules need.** It includes the champion's alerts with its saved limit, a paired confidence interval that resamples accounts, whether Rule 2 scored higher, and changes in feature averages since training. Feature changes are only warnings. They are shown when the standardised difference is at least 0.2, a common guide for a small difference. This level is not a promotion rule.
+- **Five-seed results are left to CT.** The saved champion always uses seed 0, and CE never trains a model.
+- **CE was not run on the real data while it was built.** The maintainer starts every CE run, and a local run on the real data was blocked for this reason. The code was tested on made-up data instead. 89 tests pass.
+- **The made-up example now uses the real confidence interval.** On that data the candidate's gain could be zero, so it is not promoted.
