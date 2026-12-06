@@ -1,0 +1,78 @@
+{
+ "champion_version": 1,
+ "model_version": "v3-5492b2f9",
+ "model_sha256": "417b6813d23cdaa6153d1a8fb09a6794388b2903536e1f483f352d24bfb68a06",
+ "source": "The published v3 (models/v3_detector.joblib, created by src/score_days.py fit), saved again with compress=3. The model itself is unchanged.",
+ "published_v3_sha256": "e930b3839403cf7b359a3c0f0c70ffc92ebb46a2e58235a013822a0f017068a8",
+ "training_days": [
+  7,
+  27
+ ],
+ "training_user_days": 148459,
+ "features": [
+  "log_events",
+  "hours_active",
+  "night_share",
+  "hub_share",
+  "dev_computers",
+  "dev_new_computers",
+  "dev_new_single_touch",
+  "dev_new_foreign",
+  "dev_new_to_network",
+  "dev_new_unmanaged",
+  "computers_vs_own_avg",
+  "new_vs_own_avg"
+ ],
+ "settings": {
+  "ownership": "B foreign",
+  "minimum_new_computers": 2,
+  "trees": 300,
+  "rows_per_tree": 4096,
+  "seed": 0
+ },
+ "alert_limit": 0.5463322205839156,
+ "alert_limit_percent": 0.5,
+ "alert_limit_days": [
+  28,
+  41
+ ],
+ "data": {
+  "release": "mlops-data-v1",
+  "file": "pair_days.parquet",
+  "sha256": "15726bb05295ce41a46e4a7fc450864e2612068875f75a2e33510be0e63cae66",
+  "days": [
+   0,
+   69
+  ]
+ },
+ "feature_code_sha256": {
+  "src/detection_features.py": "5fd2e5fa4a90478090adaa1e5600309fc6951532c0a1c154f5f34e14b0fb8952"
+ },
+ "code_commit": "b990f5c30b3e387e9ea943280a27cfb48e68a1b1",
+ "packages": {
+  "python": "3.14.0",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "scipy": "1.18.1",
+  "pyarrow": "26.0.1",
+  "scikit-learn": "1.9.1",
+  "joblib": "1.6.0"
+ },
+ "score_check": {
+  "days": [
+   42,
+   69
+  ],
+  "user_days": 162463,
+  "scores_sha256": "0be51f3c6a1f2719c73bffeb891832dfec1ab44b4ff3c3055b86d5f0c792548a",
+  "scores_rounded_10_sha256": "35894ebc611a0cfff005e5d5cc0f74a9def021efb1f2accc8b1bc19101efab81",
+  "alerts": 661,
+  "alerts_sha256": "a7bf82c629068661ab76f0d7c2a91f1a03b32b1c88357fc36b43c54cac987d82",
+  "platform": "Darwin arm64"
+ },
+ "benchmark_id": null,
+ "attempt": null,
+ "results": null,
+ "promotion_decision": "First champion. Added by a reviewed pull request, not by CT.",
+ "run_link": null
+}
