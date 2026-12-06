@@ -305,3 +305,16 @@ Earlier versions were not recreated because the full set was not available. Some
 - **The example uses made-up data.** It trains two small models, simulates all nine attack types and makes a promotion decision. Its confidence interval is made up, because phase 3 will add the code that calculates it. The example does not measure the real model's performance.
 - **There is no champion yet.** CI allows this until phase 2. It checks the champion's checksum without loading the model.
 - **Ruff only looks for likely errors.** It found no serious errors in the existing code. One rule is ignored because it only found five harmless f-strings in older scripts.
+
+## 14. Preparing the champion and data
+
+**6 December 2026**
+
+**Goal:** save the published v3 as champion 1 and prepare the data release for CE and CT (phase 2 of the MLOps plan). **No candidate was trained or tested.**
+
+- **Champion 1 is the published v3, saved again with compression.** The file is 4.7 MB instead of 15.3 MB. The model was not retrained. It keeps its published 0.5% alert limit, which was set on days 28–41.
+- **On a Mac, the compressed copy gave exactly the same scores as the published v3.** It scored 162,463 user-days on days 42–69, and every score matched. It created the same 661 alerts as `results/alerts/alerts.csv`. `model.json` saves checksums of the scores and alerts, so later runs can be compared without saving every score.
+- **Saving the same model twice gave files with different checksums, but identical scores.** The first copy was made before its code was committed, so it was created again. This supports the plan's rule that a rebuilt candidate is checked using a checksum of its scores, not of its file.
+- **The Linux comparison runs on GitHub,** after the champion is merged and the data is published. It is a manual CI job on `main`, because pull request checks must never load a model.
+- **Different platforms might change the last digits of some scores.** The check therefore also compares scores rounded to 10 decimal places. It passes if every score is identical, or if the rounded scores and every alert match. It says which of the two happened. Any other difference fails.
+- **The data release was prepared but not published.** The data has only numbers for users and computers, which LANL had already used in place of names. Publishing it needs approval just before it happens. The download step checks the file size and checksum, and never replaces a different local file.
