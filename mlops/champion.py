@@ -166,10 +166,14 @@ def create():
           f"{reference['alerts']} alerts, identical to the published v3")
 
 
-def compare():
-    """Load the champion and check that it gives the scores saved in model.json."""
+def load_trusted(action):
+    """Check the champion and data, then load the champion. Stop if any check fails.
+
+    Only use this with the champion on `main`. Returns the model, model.json and the data settings.
+    """
     import joblib
 
+    stop = f"Failed: {action}\n"
     problems = checks.champion()
     if not problems and not FOLDER.exists():
         problems = ["models/champion does not exist yet"]
@@ -179,14 +183,21 @@ def compare():
     except SettingsError as error:
         problems.append(str(error))
     if problems:
-        sys.exit("Failed: compare\n" + "\n".join(f"  - {p}" for p in problems))
+        sys.exit(stop + "\n".join(f"  - {p}" for p in problems))
 
     details = read_json(FOLDER / "model.json")
     champion = joblib.load(FOLDER / "model.joblib")  # trusted: its checksum matches model.json on main
     problems = check_saved(champion, data)
+    if champion["features"] != details["features"] or champion["alert_limit"] != details["alert_limit"]:
+        problems.append("the model does not match model.json")
     if problems:
-        sys.exit("Failed: compare\n" + "\n".join(f"  - {p}" for p in problems))
+        sys.exit(stop + "\n".join(f"  - {p}" for p in problems))
+    return champion, details, data
 
+
+def compare():
+    """Load the champion and check that it gives the scores saved in model.json."""
+    champion, details, _ = load_trusted("compare")
     keys, scores = score(champion)
     result = summary(keys, scores, details["alert_limit"])
     expected = details["score_check"]

@@ -325,3 +325,15 @@ Earlier versions were not recreated because the full set was not available. Some
 - **The Linux check passed, but not every score was identical.** On Ubuntu 24.04 (x86_64), the champion scored the same 162,463 user-days. Scores matched to 10 decimal places, and all 661 alerts matched `results/alerts/alerts.csv`. Some scores differed only in their last digits from those on the Mac (arm64). **It passed because of the rounded comparison**, which was added before this run for this reason.
 - **Exact score checksums should only be compared between runs on the same platform.** CT trains and scores on GitHub's Linux runner, so the plan's rule for a rebuilt candidate can still require an exact match there. Scores from a Mac should not be compared with GitHub's using the exact checksum.
 - **Phase 2 is finished.** No candidate has been trained or tested.
+
+## 15. Building CE
+
+**6 December 2026**
+
+**Goal:** evaluate the champion on GitHub without changing it (phase 3 of the MLOps plan). **No candidate was trained or tested.**
+
+- **CE needs its own data setup.** The frozen final test code puts attacks across the whole test period and has fixed training days. CE instead sets temporary alert limits on days 42–55, using real activity only, and simulates attacks only on days 56–69. It reuses the frozen feature, attack and measure functions without changing them.
+- **CE reports more than the promotion rules need.** It includes the champion's alerts with its saved limit, a paired confidence interval that resamples accounts, whether Rule 2 scored higher, and changes in feature averages since training. Feature changes are only warnings. They are shown when the standardised difference is at least 0.2, a common guide for a small difference. This level is not a promotion rule.
+- **Five-seed results are left to CT.** The saved champion always uses seed 0, and CE never trains a model.
+- **CE was not run on the real data while it was built.** The maintainer starts every CE run, and a local run on the real data was blocked for this reason. The code was tested on made-up data instead. 89 tests pass.
+- **The made-up example now uses the real confidence interval.** On that data the candidate's gain could be zero, so it is not promoted.
