@@ -39,7 +39,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 | [Technical documentation](docs/DOCUMENTATION.md) | Data, methods, settings, full results and limitations |
 | [Test plan](docs/EVALUATION_PLAN.md) | Rules for choosing settings and running the final test, written in advance |
 | [Incident triage guide](docs/INCIDENT_TRIAGE.md) | Proposed process for reviewing alerts and using the results to improve the model |
-| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **CI and the champion have been added so far.** |
+| [MLOps plan](docs/MLOPS_PLAN.md) | Approved plan and rules for CI, CE, CT and MLflow on GitHub. **CI, the champion and CE have been added so far.** |
 | [Project process](docs/PROCESS.md) | What was tried, what changed and why |
 | [Commit rules](CONTRIBUTING.md) | How changes are committed in this project |
 | [Data guide](data/README.md) | How to get and prepare the data |
@@ -59,6 +59,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 ├── .gitignore
 ├── .github/workflows/
 │   ├── ci.yml                    Tests the code automatically
+│   ├── ce.yml                    Evaluates the champion, started by hand
 │   └── pages.yml                 Publishes the report to GitHub Pages
 ├── data/                         Data files are not included in Git
 │   ├── README.md
@@ -78,6 +79,7 @@ See the [full results and limitations](docs/DOCUMENTATION.md#7-main-model-v3). T
 │   ├── checks.py                 Check the protected files and champion
 │   ├── data.py                   Download and check the approved data release
 │   ├── champion.py               Create champion 1 and check its scores
+│   ├── evaluate.py               Evaluate the champion and Rule 2 (CE, also used by CT)
 │   ├── data_release_notes.md     Notes published with the data release
 │   └── promote.py                Apply the promotion rules (does not change any files)
 ├── models/                       Trained models (not included in Git)
@@ -207,6 +209,19 @@ To change a package, edit `requirements-mlops.in`. Then use [uv](https://docs.as
 ```zsh
 uv pip compile requirements-mlops.in --universal --python-version 3.14 --generate-hashes -o requirements-mlops.txt
 ```
+
+## Champion evaluation (CE)
+
+[CE](.github/workflows/ce.yml) evaluates the champion and Rule 2 on the approved benchmark. **It never trains or replaces a model.** Start it with **Actions → CE → Run workflow** on `main`, and give a reason. The reason is public, so don't include personal information.
+
+CE uses each model's temporary alert limits from days 42–55, then measures recall on simulated attacks on days 56–69 (seeds 2000–2009). It reports:
+
+- recall for each of the nine attack types, at the 0.1%, 0.5% and 1% limits, and ROC-AUC
+- real alerts per day, repeated alerts and alerts from routine accounts, plus the champion's alerts with its saved limit
+- a 95% confidence interval that resamples accounts, and whether Rule 2 scored higher
+- changes in feature averages and missing values since training (warnings only)
+
+The results are on the run's page and saved as an artifact for 90 days. Each run has a results checksum, so two runs can be compared. **All results use simulated attacks. Days 42–69 were already used for the final test, so this is a practice benchmark, not an independent test.**
 
 ## Champion model and data release
 
