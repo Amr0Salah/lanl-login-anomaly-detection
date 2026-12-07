@@ -19,6 +19,7 @@ Output: <output>/ce_results.json and ce_summary.md. CT will use the same functio
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -139,7 +140,9 @@ def bootstrap(caught, models, samples, level, differences=(), seed=0):
         if (n > 0).all():  # every attack type needs at least one attack
             recall[b] = (hits @ w) / n
     valid = recall[np.isfinite(recall).all(axis=(1, 2))]
-    average = 100 * valid.mean(axis=2)
+    # Exact sums, so the intervals cannot change in the last digit on a different processor
+    average = 100 * np.array([[math.fsum(row) / len(row) for row in sample] for sample in valid]).reshape(
+        valid.shape[:2])
     tail = (100 - level) / 200
 
     def interval(x):
@@ -154,16 +157,36 @@ def bootstrap(caught, models, samples, level, differences=(), seed=0):
     }
 
 
+def exact_mean(values):
+    """The average of the values that are not missing.
+
+    math.fsum adds without rounding errors, so the result does not depend on the order of the
+    additions. numpy's sums can change in the last digit on different processors, which would
+    change the results checksum between runs.
+    """
+    values = values[~np.isnan(values)]
+    return math.fsum(values) / len(values) if len(values) else math.nan
+
+
+def exact_spread(values):
+    """The standard deviation of the values that are not missing, using exact sums."""
+    values = values[~np.isnan(values)]
+    if not len(values):
+        return math.nan
+    mean = math.fsum(values) / len(values)
+    return math.sqrt(math.fsum((values - mean) ** 2) / len(values))
+
+
 def data_changes(bench, features, training_days):
     """Compare each feature's average and missing values with the training days. Warnings only."""
     train, now = bench.between(training_days), bench.real
     rows = {}
     for f in features:
         a, b = train[f].to_numpy(float), now[f].to_numpy(float)
-        spread = np.nanstd(a)
+        before, after, spread = exact_mean(a), exact_mean(b), exact_spread(a)
         rows[f] = {
-            "training_average": float(np.nanmean(a)), "comparison_average": float(np.nanmean(b)),
-            "standardised_difference": float((np.nanmean(b) - np.nanmean(a)) / spread) if spread > 0 else 0.0,
+            "training_average": before, "comparison_average": after,
+            "standardised_difference": (after - before) / spread if spread > 0 else 0.0,
             "training_missing_share": float(np.isnan(a).mean()), "comparison_missing_share": float(np.isnan(b).mean()),
         }
     warnings = [f for f, r in rows.items() if abs(r["standardised_difference"]) >= CHANGE_WARNING
