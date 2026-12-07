@@ -337,3 +337,10 @@ Earlier versions were not recreated because the full set was not available. Some
 - **Five-seed results are left to CT.** The saved champion always uses seed 0, and CE never trains a model.
 - **CE was not run on the real data while it was built.** The maintainer starts every CE run, and a local run on the real data was blocked for this reason. The code was tested on made-up data instead. 89 tests pass.
 - **The made-up example now uses the real confidence interval.** On that data the candidate's gain could be zero, so it is not promoted.
+
+**Update, 7 December 2026:** the first two CE runs passed, and the champion did not change. **Their results checksums were different**, so phase 3 was not finished.
+
+- **Only the feature-change warnings differed,** in the last digit of four values. Every recall, alert count, alert limit, ROC-AUC and confidence interval matched. The champion scored 63.9% average recall and Rule 2 scored 62.6%, both with simulated attacks.
+- **The likely cause is different GitHub machines.** The runs took 139 and 216 seconds. numpy's sums can add values in a different order on different processors, which can change the last digit. On a Mac, moving the same values in memory did not change numpy's average, so this cause is not confirmed.
+- **The averages now use exact sums,** which give the same result in any order. A new test reverses the rows and requires identical results. The old method failed this test on made-up data.
+- **The model scores themselves could also differ on other machines.** They matched in both runs, and the Linux check passed at 10 decimal places. CT's rule that a rebuilt candidate must have exactly the same score checksum could fail for this reason. This should be checked when CT is built.
