@@ -78,6 +78,26 @@ class EvaluateTests(unittest.TestCase):
         for row in changes["features"].values():
             self.assertTrue(np.isfinite(row["standardised_difference"]))
 
+    def test_data_changes_do_not_depend_on_the_order_of_additions(self):
+        # Reversing the rows changes the order of additions. With ordinary sums this can change the
+        # last digit, as happened between two CE runs on different GitHub machines.
+        features = self.settings["candidate"]["features"]
+        expected = evaluate.data_changes(self.bench, features, [7, 27])
+        original = self.bench.days
+        try:
+            self.bench.days = original.iloc[::-1].reset_index(drop=True)
+            self.bench.real = self.bench.between(self.benchmark["comparison_days"])
+            self.assertEqual(evaluate.data_changes(self.bench, features, [7, 27]), expected)
+        finally:
+            self.bench.days = original
+            self.bench.real = self.bench.between(self.benchmark["comparison_days"])
+
+    def test_exact_averages(self):
+        values = np.array([1e16, 1.0, -1e16, np.nan, 3.0])
+        self.assertEqual(evaluate.exact_mean(values), 1.0)   # ordinary sums give 0.75 here
+        self.assertEqual(evaluate.exact_spread(np.array([2.0, 4.0, np.nan])), 1.0)
+        self.assertTrue(np.isnan(evaluate.exact_mean(np.array([np.nan]))))
+
     def test_the_results_checksum_ignores_the_reason_and_run(self):
         output = {"results": {"a": 1}, "reason": "one", "run_link": "x", "code_commit": "y", "seconds": 3}
         same = {**output, "reason": "two", "run_link": "z", "seconds": 9}
